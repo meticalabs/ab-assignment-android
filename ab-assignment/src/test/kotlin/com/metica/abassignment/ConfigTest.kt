@@ -1,0 +1,174 @@
+package com.metica.abassignment
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// Port of the Unity package's Tests/Editor/ConfigTests.cs.
+class ConfigTest {
+
+    private fun config(experimentId: String, percentage: String): String =
+        "{\"experiment_id\":\"$experimentId\",\"metica_percentage\":$percentage,\"enabled\":true}"
+
+    // Unity: ConfigTests.AcceptsValidExperimentIds
+    @Test
+    fun `accepts valid experiment ids`() {
+        val cases = listOf(
+            Triple(GAME + "50", "50", 5000),
+            Triple(GAME + "0", "0", 0),
+            Triple(GAME + "100", "100", 10000),
+            Triple(GAME + "12.5", "12.5", 1250),
+            Triple(GAME + "0.05", "0.05", 5),
+            Triple("com.studio.mygame-20261016-50", "50", 5000),
+        )
+        for ((experimentId, percentage, expectedBasisPoints) in cases) {
+            val result = AssignmentConfig.tryParse(config(experimentId, percentage))
+            val parsed = result.config
+            assertNotNull(result.error, parsed)
+            assertEquals(experimentId, parsed!!.experimentId)
+            assertEquals(expectedBasisPoints, parsed.meticaPercentageBasisPoints)
+            assertTrue(parsed.enabled)
+        }
+    }
+
+    // Unity: ConfigTests.RejectsInvalidExperimentIds
+    @Test
+    fun `rejects invalid experiment ids`() {
+        val cases = listOf(
+            "Rejects upper-case game segment" to config("Com.studio.mygame-20261016-50", "50"),
+            "Rejects '-' inside the game segment" to config("com-studio-20261016-50", "50"),
+            "Rejects leading zero" to config(GAME + "050", "50"),
+            "Rejects trailing decimal zero" to config(GAME + "50.0", "50"),
+            "Rejects 12.50" to config(GAME + "12.50", "12.5"),
+            "Rejects 100.5" to config(GAME + "100.5", "100"),
+            "Rejects date 20261332" to config("studio_mygame-20261332-50", "50"),
+            "Rejects date 20260230" to config("studio_mygame-20260230-50", "50"),
+            "Rejects percentage segment != metica_percentage" to config(GAME + "50", "90"),
+            "Rejects studio_game_yyyy_mm format" to config("studio_mygame_2026_10", "50"),
+            "Rejects an id without date and percentage segments" to config("studio_game_2026_10", "50"),
+            "Rejects empty id" to config("", "50"),
+        )
+        for ((name, json) in cases) {
+            val result = AssignmentConfig.tryParse(json)
+            assertNull(name, result.config)
+            assertNotNull(name, result.error)
+        }
+    }
+
+    // Unity: ConfigTests.RejectsGameSegmentLongerThan64Characters
+    @Test
+    fun `rejects game segment longer than 64 characters`() {
+        val id = "a".repeat(65) + "-20261016-50"
+        assertEquals(77, id.length)
+        assertNull(AssignmentConfig.tryParse(config(id, "50")).config)
+        val longest = "a".repeat(64) + "-20261016-0.05"
+        assertEquals(78, longest.length)
+        val result = AssignmentConfig.tryParse(config(longest, "0.05"))
+        assertNotNull(result.error, result.config)
+    }
+
+    // Unity: ConfigTests.RejectsTrailingNewlineInId
+    @Test
+    fun `rejects trailing newline in id`() {
+        assertNull(AssignmentConfig.tryParse(config(GAME + "50\\n", "50")).config)
+    }
+
+    // Unity: ConfigTests.AcceptsUnknownExtraFields
+    @Test
+    fun `accepts unknown extra fields`() {
+        val json = "{\"experiment_id\":\"" + GAME + "50\",\"metica_percentage\":50,\"enabled\":false," +
+            "\"future_field\":{\"nested\":[1,2,{\"x\":null}]},\"other\":\"x\"}"
+        val result = AssignmentConfig.tryParse(json)
+        assertNotNull(result.error, result.config)
+        assertFalse(result.config!!.enabled)
+    }
+
+    // Unity: ConfigTests.RejectsInvalidValues
+    @Test
+    fun `rejects invalid values`() {
+        val cases = listOf(
+            "Missing experiment_id" to "{\"metica_percentage\":50,\"enabled\":true}",
+            "Missing metica_percentage" to "{\"experiment_id\":\"" + GAME + "50\",\"enabled\":true}",
+            "Missing enabled" to "{\"experiment_id\":\"" + GAME + "50\",\"metica_percentage\":50}",
+            "experiment_id wrong type" to "{\"experiment_id\":50,\"metica_percentage\":50,\"enabled\":true}",
+            "metica_percentage wrong type" to
+                "{\"experiment_id\":\"" + GAME + "50\",\"metica_percentage\":\"50\",\"enabled\":true}",
+            "enabled wrong type" to "{\"experiment_id\":\"" + GAME + "50\",\"metica_percentage\":50,\"enabled\":\"true\"}",
+            "enabled as number" to "{\"experiment_id\":\"" + GAME + "50\",\"metica_percentage\":50,\"enabled\":1}",
+            "percentage above 100" to
+                "{\"experiment_id\":\"" + GAME + "100\",\"metica_percentage\":100.5,\"enabled\":true}",
+            "percentage below 0" to "{\"experiment_id\":\"" + GAME + "0\",\"metica_percentage\":-1,\"enabled\":true}",
+            "percentage with three decimals" to
+                "{\"experiment_id\":\"" + GAME + "12.5\",\"metica_percentage\":12.501,\"enabled\":true}",
+            "Duplicate key" to "{\"experiment_id\":\"" + GAME + "50\",\"experiment_id\":\"" + GAME +
+                "50\",\"metica_percentage\":50,\"enabled\":true}",
+            "Not an object" to "[1,2]",
+            "Truncated JSON" to "{\"experiment_id\":",
+            "Trailing garbage" to
+                "{\"experiment_id\":\"" + GAME + "50\",\"metica_percentage\":50,\"enabled\":true} x",
+            "Empty value" to "",
+        )
+        for ((name, json) in cases) {
+            val result = AssignmentConfig.tryParse(json)
+            assertNull(name, result.config)
+            assertNotNull(name, result.error)
+        }
+    }
+
+    // Unity: ConfigTests.AcceptsEquivalentNumberForms
+    @Test
+    fun `accepts equivalent number forms`() {
+        val a = AssignmentConfig.tryParse(config(GAME + "50", "50.00"))
+        assertNotNull(a.error, a.config)
+        assertEquals(5000, a.config!!.meticaPercentageBasisPoints)
+        val b = AssignmentConfig.tryParse(config(GAME + "50", "5e1"))
+        assertNotNull(b.error, b.config)
+        assertEquals(5000, b.config!!.meticaPercentageBasisPoints)
+    }
+
+    // Unity: ConfigTests.PublicValidatorMatchesInternalRules
+    @Test
+    fun `public validator matches internal rules`() {
+        val valid = ABAssignment.isValidConfig(config(GAME + "50", "50"))
+        assertTrue(valid.error, valid.isValid)
+        assertNull(valid.error)
+        val invalid = ABAssignment.isValidConfig(config(GAME + "50", "90"))
+        assertFalse(invalid.isValid)
+        assertTrue(invalid.error!!.contains("does not equal"))
+    }
+
+    // Unity: ConfigTests.WholeDoublesKeepTheirTypeThroughJson
+    @Test
+    fun `whole doubles keep their type through json`() {
+        assertEquals("50.0", Json.write(50.0))
+        assertEquals("12.5", Json.write(12.5))
+        val parsed = Json.tryParse(Json.write(50.0))
+        assertTrue(parsed.error, parsed.success)
+        val value = (parsed.value as JsonNumber).toLongOrDouble()
+        assertTrue(value is Double)
+        assertEquals(50.0, value)
+    }
+
+    // Unity: ConfigTests.JsonRoundTripKeepsEscapes
+    @Test
+    fun `json round trip keeps escapes`() {
+        val text = Json.write(
+            linkedMapOf<String, Any?>("s" to "a\"b\\c\n\u0001é", "b" to true, "l" to 42L, "d" to 12.5)
+        )
+        val parsed = Json.tryParse(text)
+        assertTrue(parsed.error, parsed.success)
+        @Suppress("UNCHECKED_CAST")
+        val fields = parsed.value as Map<String, Any?>
+        assertEquals("a\"b\\c\n\u0001é", fields["s"])
+        assertEquals(true, fields["b"])
+        assertEquals(42L, (fields["l"] as JsonNumber).toLongOrDouble())
+        assertEquals(12.5, (fields["d"] as JsonNumber).toLongOrDouble())
+    }
+
+    private companion object {
+        const val GAME = "studio_mygame-20261016-"
+    }
+}
