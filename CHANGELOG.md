@@ -1,0 +1,32 @@
+# Changelog
+
+## [0.1.0] - Unreleased
+
+First version: a Kotlin port of AB Assignment for Unity, with behaviour parity with ab-assignment-unity 2.2.1
+(commit d3d17a3). Same Firebase parameter, bucketing, decision rules, events (byte-identical payloads and request
+bodies), delivery, retries, host fallback, custom domain rules and storage keys. Checked against golden vectors
+generated from the Unity C# code (`spec/`).
+
+Differences that come from the platform:
+
+- The session starts at process start through an androidx.startup initializer (Unity: before the first scene loads).
+  Without it, it starts on the first call; calls made before the library has a `Context` are logged and ignored.
+- A session lasts as long as the process. A process started in the background (a push, a job) starts a session too;
+  it does not tick until the app comes to the foreground, but if it does later, the 10 s fetch timer counts from
+  process start. A cached process reused for the next launch continues the same session. A Unity player starts its
+  session only when the player starts.
+- androidx.startup's `InitializationProvider` must stay in the merged manifest (`ProcessLifecycleOwner` needs it); only
+  the library's initializer entry may be removed.
+- `ABAssignment.current` and `ABAssignment.userId` are nullable: they are null where Unity returns null (first read off
+  the main thread) and before the library has a `Context`.
+- A main-looper tick every 100 ms replaces Unity's per-frame `Update`, and runs only while the app is in the foreground,
+  as `Update` does. Pause and resume come from `ProcessLifecycleOwner`, which reports a pause about 0.7 s after the last
+  activity pauses and does not count another activity of the same app (for example a full-screen ad) as a pause; Unity
+  also sends queued events on focus loss.
+- Requests use `HttpURLConnection` with a 20 s connect timeout and a 20 s read timeout (Unity: one 20 s timeout for the
+  whole request). Any timeout counts as a stall, as in Unity.
+- The debug override and request logging work in debuggable builds (`FLAG_DEBUGGABLE`), Unity's development builds.
+- The obsolete `SetEventSink` / `IAssignmentEventSink` API is not ported.
+- Error texts that name an exception type use the Java type name and an empty text when the exception has no message
+  (for example in the `error` of an `unassigned_error` row).
+- Enum arguments cannot hold values outside the enum, so the Unity checks for such values have no equivalent.
