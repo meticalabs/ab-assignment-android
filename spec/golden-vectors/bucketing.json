@@ -1,0 +1,718 @@
+{
+  "source": "ab-assignment-unity d3d17a3 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "description": "bucket = uint64_be(SHA256(UTF8(experiment_id + \":\" + user_id))[0..8]) % 10000; group = bucket < metica_percentage_bp ? metica : baseline",
+  "cases": [
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "user-0",
+      "bucket": 465,
+      "metica_percentage_bp": 5000,
+      "group": "metica",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "user-1",
+      "bucket": 253,
+      "metica_percentage_bp": 5000,
+      "group": "metica",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "user-2",
+      "bucket": 2694,
+      "metica_percentage_bp": 5000,
+      "group": "metica",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "6c0f2b0e9d6a4f7f8a0c1d2e3f405162",
+      "bucket": 4221,
+      "metica_percentage_bp": 5000,
+      "group": "metica",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-12.5",
+      "user_id": "user-0",
+      "bucket": 5302,
+      "metica_percentage_bp": 1250,
+      "group": "baseline",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-12.5",
+      "user_id": "user-1",
+      "bucket": 4056,
+      "metica_percentage_bp": 1250,
+      "group": "baseline",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-12.5",
+      "user_id": "6c0f2b0e9d6a4f7f8a0c1d2e3f405162",
+      "bucket": 7512,
+      "metica_percentage_bp": 1250,
+      "group": "baseline",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-90",
+      "user_id": "user-0",
+      "bucket": 6572,
+      "metica_percentage_bp": 9000,
+      "group": "metica",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-90",
+      "user_id": "user-2",
+      "bucket": 9362,
+      "metica_percentage_bp": 9000,
+      "group": "baseline",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-90",
+      "user_id": "6c0f2b0e9d6a4f7f8a0c1d2e3f405162",
+      "bucket": 4386,
+      "metica_percentage_bp": 9000,
+      "group": "metica",
+      "note": "published"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "",
+      "bucket": 3229,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "0",
+      "bucket": 9546,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "00000000000000000000000000000000",
+      "bucket": 7812,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "ffffffffffffffffffffffffffffffff",
+      "bucket": 7110,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "18e09451d68345aeacfe1f44cfdbb6e1",
+      "bucket": 5345,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "player:42",
+      "bucket": 1981,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": " leading space",
+      "bucket": 4679,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "trailing space ",
+      "bucket": 3820,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "UPPER-case",
+      "bucket": 3540,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "\u00e9t\u00e9",
+      "bucket": 4425,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "\u65e5\u672c\u8a9e",
+      "bucket": 6837,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "emoji-\ud83d\ude00",
+      "bucket": 6327,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "tab\there",
+      "bucket": 7961,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "new\nline",
+      "bucket": 9224,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "quote\"back\\slash",
+      "bucket": 36,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "\u0000nul",
+      "bucket": 5076,
+      "metica_percentage_bp": 5000,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "",
+      "bucket": 846,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "0",
+      "bucket": 4603,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "00000000000000000000000000000000",
+      "bucket": 7712,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "ffffffffffffffffffffffffffffffff",
+      "bucket": 8485,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "18e09451d68345aeacfe1f44cfdbb6e1",
+      "bucket": 3053,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "player:42",
+      "bucket": 5014,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": " leading space",
+      "bucket": 5494,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "trailing space ",
+      "bucket": 4675,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "UPPER-case",
+      "bucket": 5029,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "\u00e9t\u00e9",
+      "bucket": 3726,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "\u65e5\u672c\u8a9e",
+      "bucket": 8629,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "emoji-\ud83d\ude00",
+      "bucket": 9573,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "tab\there",
+      "bucket": 6635,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "new\nline",
+      "bucket": 4124,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "quote\"back\\slash",
+      "bucket": 9036,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "com.studio.mygame-20261020-0.05",
+      "user_id": "\u0000nul",
+      "bucket": 441,
+      "metica_percentage_bp": 5,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "",
+      "bucket": 5587,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "0",
+      "bucket": 3465,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "00000000000000000000000000000000",
+      "bucket": 7720,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "ffffffffffffffffffffffffffffffff",
+      "bucket": 9213,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "18e09451d68345aeacfe1f44cfdbb6e1",
+      "bucket": 5800,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "player:42",
+      "bucket": 490,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": " leading space",
+      "bucket": 3441,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "trailing space ",
+      "bucket": 8508,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "UPPER-case",
+      "bucket": 5827,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "\u00e9t\u00e9",
+      "bucket": 1990,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "\u65e5\u672c\u8a9e",
+      "bucket": 8987,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "emoji-\ud83d\ude00",
+      "bucket": 8369,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "tab\there",
+      "bucket": 6059,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "new\nline",
+      "bucket": 2511,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "quote\"back\\slash",
+      "bucket": 3430,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-0",
+      "user_id": "\u0000nul",
+      "bucket": 1380,
+      "metica_percentage_bp": 0,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "",
+      "bucket": 4134,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "0",
+      "bucket": 420,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "00000000000000000000000000000000",
+      "bucket": 3709,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "ffffffffffffffffffffffffffffffff",
+      "bucket": 4350,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "18e09451d68345aeacfe1f44cfdbb6e1",
+      "bucket": 6585,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "player:42",
+      "bucket": 414,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": " leading space",
+      "bucket": 1763,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "trailing space ",
+      "bucket": 6020,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "UPPER-case",
+      "bucket": 8312,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "\u00e9t\u00e9",
+      "bucket": 3828,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "\u65e5\u672c\u8a9e",
+      "bucket": 6807,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "emoji-\ud83d\ude00",
+      "bucket": 7090,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "tab\there",
+      "bucket": 4095,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "new\nline",
+      "bucket": 9362,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "quote\"back\\slash",
+      "bucket": 8229,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "g-20261016-100",
+      "user_id": "\u0000nul",
+      "bucket": 1725,
+      "metica_percentage_bp": 10000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "",
+      "bucket": 7346,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "0",
+      "bucket": 4104,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "00000000000000000000000000000000",
+      "bucket": 427,
+      "metica_percentage_bp": 3333,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "ffffffffffffffffffffffffffffffff",
+      "bucket": 4289,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "18e09451d68345aeacfe1f44cfdbb6e1",
+      "bucket": 837,
+      "metica_percentage_bp": 3333,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "player:42",
+      "bucket": 6567,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": " leading space",
+      "bucket": 4133,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "trailing space ",
+      "bucket": 8856,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "UPPER-case",
+      "bucket": 7521,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "\u00e9t\u00e9",
+      "bucket": 9130,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "\u65e5\u672c\u8a9e",
+      "bucket": 1014,
+      "metica_percentage_bp": 3333,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "emoji-\ud83d\ude00",
+      "bucket": 1028,
+      "metica_percentage_bp": 3333,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "tab\there",
+      "bucket": 1472,
+      "metica_percentage_bp": 3333,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "new\nline",
+      "bucket": 1632,
+      "metica_percentage_bp": 3333,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "quote\"back\\slash",
+      "bucket": 4873,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "a.b_c-20240229-33.33",
+      "user_id": "\u0000nul",
+      "bucket": 8325,
+      "metica_percentage_bp": 3333,
+      "group": "baseline"
+    },
+    {
+      "experiment_id": "",
+      "user_id": "",
+      "bucket": 4368,
+      "metica_percentage_bp": 5000,
+      "group": "metica",
+      "note": "empty experiment and user"
+    },
+    {
+      "experiment_id": "x",
+      "user_id": "user-0",
+      "bucket": 779,
+      "metica_percentage_bp": 5000,
+      "group": "metica"
+    },
+    {
+      "experiment_id": "lone-surrogate-\ud800",
+      "user_id": "user-0",
+      "bucket": 5298,
+      "metica_percentage_bp": 5000,
+      "group": "baseline",
+      "note": "a lone surrogate is UTF-8 encoded as EF BF BD"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "user-391",
+      "bucket": 4999,
+      "metica_percentage_bp": 5000,
+      "group": "metica",
+      "note": "bucket 4999 at 5000 bp"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "user-457",
+      "bucket": 5000,
+      "metica_percentage_bp": 5000,
+      "group": "baseline",
+      "note": "bucket 5000 at 5000 bp"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-12.5",
+      "user_id": "user-3840",
+      "bucket": 1249,
+      "metica_percentage_bp": 1250,
+      "group": "metica",
+      "note": "bucket 1249 at 1250 bp"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-12.5",
+      "user_id": "user-151",
+      "bucket": 1250,
+      "metica_percentage_bp": 1250,
+      "group": "baseline",
+      "note": "bucket 1250 at 1250 bp"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "user-11287",
+      "bucket": 0,
+      "metica_percentage_bp": 5000,
+      "group": "metica",
+      "note": "bucket 0 at 5000 bp"
+    },
+    {
+      "experiment_id": "studio_mygame-20261016-50",
+      "user_id": "user-8021",
+      "bucket": 9999,
+      "metica_percentage_bp": 5000,
+      "group": "baseline",
+      "note": "bucket 9999 at 5000 bp"
+    }
+  ]
+}

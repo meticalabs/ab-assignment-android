@@ -1,0 +1,603 @@
+{
+  "source": "ab-assignment-unity d3d17a3 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "description": "Json.cs: parse (TryParse -> Write of the parsed value, or the exact error), double and string formatting by Json.Write (persisted values) and by Json.NET (request bodies), and JsonNumber.ToLongOrDouble.",
+  "parse": [
+    {
+      "text": "{}",
+      "valid": true,
+      "write": "{}"
+    },
+    {
+      "text": "[]",
+      "valid": true,
+      "write": "[]"
+    },
+    {
+      "text": "0",
+      "valid": true,
+      "write": "0"
+    },
+    {
+      "text": "-0",
+      "valid": true,
+      "write": "-0"
+    },
+    {
+      "text": "1.5",
+      "valid": true,
+      "write": "1.5"
+    },
+    {
+      "text": "1e5",
+      "valid": true,
+      "write": "1e5"
+    },
+    {
+      "text": "1E-5",
+      "valid": true,
+      "write": "1E-5"
+    },
+    {
+      "text": "-12.50e+2",
+      "valid": true,
+      "write": "-12.50e+2"
+    },
+    {
+      "text": "\"\"",
+      "valid": true,
+      "write": "\"\""
+    },
+    {
+      "text": "\"a\\/b\"",
+      "valid": true,
+      "write": "\"a/b\""
+    },
+    {
+      "text": "\"\\b\\f\\n\\r\\t\"",
+      "valid": true,
+      "write": "\"\\u0008\\u000c\\n\\r\\t\""
+    },
+    {
+      "text": "\"\\u00e9\\uD83D\\uDE00\"",
+      "valid": true,
+      "write": "\"\u00e9\ud83d\ude00\""
+    },
+    {
+      "text": "\"\\ud800\"",
+      "valid": true,
+      "write": "\"\ud800\""
+    },
+    {
+      "text": "true",
+      "valid": true,
+      "write": "true"
+    },
+    {
+      "text": "false",
+      "valid": true,
+      "write": "false"
+    },
+    {
+      "text": "null",
+      "valid": true,
+      "write": "null"
+    },
+    {
+      "text": " \t\r\n1 ",
+      "valid": true,
+      "write": "1"
+    },
+    {
+      "text": "{\"a\":{\"b\":[1,{\"c\":null}]}}",
+      "valid": true,
+      "write": "{\"a\":{\"b\":[1,{\"c\":null}]}}"
+    },
+    {
+      "text": "{\"b\":1,\"a\":2}",
+      "valid": true,
+      "write": "{\"b\":1,\"a\":2}"
+    },
+    {
+      "text": "{\"a\":1,\"a\":2}",
+      "valid": false,
+      "error": "duplicate key \"a\" at position 12"
+    },
+    {
+      "text": "",
+      "valid": false,
+      "error": "unexpected end of input at position 0"
+    },
+    {
+      "text": " ",
+      "valid": false,
+      "error": "unexpected end of input at position 1"
+    },
+    {
+      "text": "x",
+      "valid": false,
+      "error": "unexpected character 'x' at position 0"
+    },
+    {
+      "text": "01",
+      "valid": false,
+      "error": "unexpected trailing characters at position 1"
+    },
+    {
+      "text": "1.",
+      "valid": false,
+      "error": "invalid number at position 2"
+    },
+    {
+      "text": ".1",
+      "valid": false,
+      "error": "unexpected character '.' at position 0"
+    },
+    {
+      "text": "-",
+      "valid": false,
+      "error": "invalid number at position 1"
+    },
+    {
+      "text": "--1",
+      "valid": false,
+      "error": "invalid number at position 1"
+    },
+    {
+      "text": "1e",
+      "valid": false,
+      "error": "invalid number at position 2"
+    },
+    {
+      "text": "1e+",
+      "valid": false,
+      "error": "invalid number at position 3"
+    },
+    {
+      "text": "+1",
+      "valid": false,
+      "error": "unexpected character '+' at position 0"
+    },
+    {
+      "text": "tru",
+      "valid": false,
+      "error": "invalid literal at position 0"
+    },
+    {
+      "text": "nulL",
+      "valid": false,
+      "error": "invalid literal at position 0"
+    },
+    {
+      "text": "[1,]",
+      "valid": false,
+      "error": "unexpected character ']' at position 3"
+    },
+    {
+      "text": "[,1]",
+      "valid": false,
+      "error": "unexpected character ',' at position 1"
+    },
+    {
+      "text": "{\"a\"}",
+      "valid": false,
+      "error": "expected ':' at position 4"
+    },
+    {
+      "text": "{\"a\":}",
+      "valid": false,
+      "error": "unexpected character '}' at position 5"
+    },
+    {
+      "text": "{\"a\":1 \"b\":2}",
+      "valid": false,
+      "error": "expected ',' or '}' at position 7"
+    },
+    {
+      "text": "\"abc",
+      "valid": false,
+      "error": "unterminated string at position 4"
+    },
+    {
+      "text": "\"a\\",
+      "valid": false,
+      "error": "unterminated escape at position 3"
+    },
+    {
+      "text": "\"\\q\"",
+      "valid": false,
+      "error": "invalid escape '\\q' at position 3"
+    },
+    {
+      "text": "\"\\u00\"",
+      "valid": false,
+      "error": "truncated \\u escape at position 3"
+    },
+    {
+      "text": "\"\\u00zz\"",
+      "valid": false,
+      "error": "invalid \\u escape at position 3"
+    },
+    {
+      "text": "\"\\u+0ab\"",
+      "valid": false,
+      "error": "invalid \\u escape at position 3"
+    },
+    {
+      "text": "\"\t\"",
+      "valid": false,
+      "error": "control character in string at position 2"
+    },
+    {
+      "text": "[1] [2]",
+      "valid": false,
+      "error": "unexpected trailing characters at position 4"
+    },
+    {
+      "text": "\u00a01",
+      "valid": false,
+      "error": "unexpected character '\u00a0' at position 0"
+    },
+    {
+      "text": "1\u00a0",
+      "valid": false,
+      "error": "unexpected trailing characters at position 1"
+    },
+    {
+      "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "valid": true,
+      "write": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+    },
+    {
+      "text": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "valid": false,
+      "error": "nesting too deep at position 64"
+    },
+    {
+      "text": "{\"a\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+      "valid": false,
+      "error": "nesting too deep at position 68"
+    },
+    {
+      "text": null,
+      "valid": false,
+      "error": "null input"
+    }
+  ],
+  "doubles": [
+    {
+      "input": "0",
+      "json_write": "0.0",
+      "newtonsoft": "0.0"
+    },
+    {
+      "input": "-0",
+      "json_write": "-0.0",
+      "newtonsoft": "-0.0"
+    },
+    {
+      "input": "1",
+      "json_write": "1.0",
+      "newtonsoft": "1.0"
+    },
+    {
+      "input": "-1",
+      "json_write": "-1.0",
+      "newtonsoft": "-1.0"
+    },
+    {
+      "input": "0.5",
+      "json_write": "0.5",
+      "newtonsoft": "0.5"
+    },
+    {
+      "input": "50",
+      "json_write": "50.0",
+      "newtonsoft": "50.0"
+    },
+    {
+      "input": "12.5",
+      "json_write": "12.5",
+      "newtonsoft": "12.5"
+    },
+    {
+      "input": "12.34",
+      "json_write": "12.34",
+      "newtonsoft": "12.34"
+    },
+    {
+      "input": "0.05",
+      "json_write": "0.05",
+      "newtonsoft": "0.05"
+    },
+    {
+      "input": "99.99",
+      "json_write": "99.99",
+      "newtonsoft": "99.99"
+    },
+    {
+      "input": "100",
+      "json_write": "100.0",
+      "newtonsoft": "100.0"
+    },
+    {
+      "input": "0.1",
+      "json_write": "0.1",
+      "newtonsoft": "0.1"
+    },
+    {
+      "input": "0.3",
+      "json_write": "0.3",
+      "newtonsoft": "0.3"
+    },
+    {
+      "input": "0.30000000000000004",
+      "json_write": "0.30000000000000004",
+      "newtonsoft": "0.30000000000000004"
+    },
+    {
+      "input": "1e14",
+      "json_write": "100000000000000.0",
+      "newtonsoft": "100000000000000.0"
+    },
+    {
+      "input": "1e15",
+      "json_write": "1000000000000000.0",
+      "newtonsoft": "1000000000000000.0"
+    },
+    {
+      "input": "123456789012345.6",
+      "json_write": "123456789012345.6",
+      "newtonsoft": "123456789012345.6"
+    },
+    {
+      "input": "1234567890123456",
+      "json_write": "1234567890123456.0",
+      "newtonsoft": "1234567890123456.0"
+    },
+    {
+      "input": "1e16",
+      "json_write": "10000000000000000.0",
+      "newtonsoft": "10000000000000000.0"
+    },
+    {
+      "input": "1e21",
+      "json_write": "1E+21",
+      "newtonsoft": "1E+21"
+    },
+    {
+      "input": "1e-4",
+      "json_write": "0.0001",
+      "newtonsoft": "0.0001"
+    },
+    {
+      "input": "1e-5",
+      "json_write": "1E-05",
+      "newtonsoft": "1E-05"
+    },
+    {
+      "input": "0.00012345",
+      "json_write": "0.00012345",
+      "newtonsoft": "0.00012345"
+    },
+    {
+      "input": "0.000012345",
+      "json_write": "1.2345E-05",
+      "newtonsoft": "1.2345E-05"
+    },
+    {
+      "input": "1.7976931348623157e308",
+      "json_write": "1.7976931348623157E+308",
+      "newtonsoft": "1.7976931348623157E+308"
+    },
+    {
+      "input": "5e-324",
+      "json_write": "5E-324",
+      "newtonsoft": "5E-324"
+    },
+    {
+      "input": "2.2250738585072014e-308",
+      "json_write": "2.2250738585072014E-308",
+      "newtonsoft": "2.2250738585072014E-308"
+    },
+    {
+      "input": "9007199254740993",
+      "json_write": "9007199254740992.0",
+      "newtonsoft": "9007199254740992.0"
+    },
+    {
+      "input": "4.35",
+      "json_write": "4.35",
+      "newtonsoft": "4.35"
+    },
+    {
+      "input": "33.33",
+      "json_write": "33.33",
+      "newtonsoft": "33.33"
+    },
+    {
+      "input": "1e100",
+      "json_write": "1E+100",
+      "newtonsoft": "1E+100"
+    },
+    {
+      "input": "1.5e-7",
+      "json_write": "1.5E-07",
+      "newtonsoft": "1.5E-07"
+    },
+    {
+      "input": "123.456e10",
+      "json_write": "1234560000000.0",
+      "newtonsoft": "1234560000000.0"
+    },
+    {
+      "input": "1e17",
+      "json_write": "1E+17",
+      "newtonsoft": "1E+17"
+    },
+    {
+      "input": "1.5e17",
+      "json_write": "1.5E+17",
+      "newtonsoft": "1.5E+17"
+    },
+    {
+      "input": "12345678901234567",
+      "json_write": "12345678901234568.0",
+      "newtonsoft": "12345678901234568.0"
+    },
+    {
+      "input": "1e18",
+      "json_write": "1E+18",
+      "newtonsoft": "1E+18"
+    },
+    {
+      "input": "1e19",
+      "json_write": "1E+19",
+      "newtonsoft": "1E+19"
+    },
+    {
+      "input": "1e20",
+      "json_write": "1E+20",
+      "newtonsoft": "1E+20"
+    },
+    {
+      "input": "9.999999999999999e16",
+      "json_write": "99999999999999980.0",
+      "newtonsoft": "99999999999999980.0"
+    },
+    {
+      "input": "0.00009999",
+      "json_write": "9.999E-05",
+      "newtonsoft": "9.999E-05"
+    },
+    {
+      "input": "1.0000000000000002",
+      "json_write": "1.0000000000000002",
+      "newtonsoft": "1.0000000000000002"
+    },
+    {
+      "input": "-1e17",
+      "json_write": "-1E+17",
+      "newtonsoft": "-1E+17"
+    },
+    {
+      "input": "-0.00001",
+      "json_write": "-1E-05",
+      "newtonsoft": "-1E-05"
+    }
+  ],
+  "strings": [
+    {
+      "input": "plain",
+      "json_write": "\"plain\"",
+      "newtonsoft": "\"plain\""
+    },
+    {
+      "input": "quote\"back\\slash/",
+      "json_write": "\"quote\\\"back\\\\slash/\"",
+      "newtonsoft": "\"quote\\\"back\\\\slash/\""
+    },
+    {
+      "input": "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\b\t\n\u000b\f\r\u000e\u000f\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001a\u001b\u001c\u001d\u001e\u001f !",
+      "json_write": "\"\\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007\\u0008\\t\\n\\u000b\\u000c\\r\\u000e\\u000f\\u0010\\u0011\\u0012\\u0013\\u0014\\u0015\\u0016\\u0017\\u0018\\u0019\\u001a\\u001b\\u001c\\u001d\\u001e\\u001f !\"",
+      "newtonsoft": "\"\\u0000\\u0001\\u0002\\u0003\\u0004\\u0005\\u0006\\u0007\\b\\t\\n\\u000b\\f\\r\\u000e\\u000f\\u0010\\u0011\\u0012\\u0013\\u0014\\u0015\\u0016\\u0017\\u0018\\u0019\\u001a\\u001b\\u001c\\u001d\\u001e\\u001f !\""
+    },
+    {
+      "input": "\u0080\u0085\u00a0\u2028\u2029\ufeff",
+      "json_write": "\"\u0080\u0085\u00a0\u2028\u2029\ufeff\"",
+      "newtonsoft": "\"\u0080\\u0085\u00a0\\u2028\\u2029\ufeff\""
+    },
+    {
+      "input": "\u00e9\u65e5\ud83d\ude00",
+      "json_write": "\"\u00e9\u65e5\ud83d\ude00\"",
+      "newtonsoft": "\"\u00e9\u65e5\ud83d\ude00\""
+    },
+    {
+      "input": "\ud800",
+      "json_write": "\"\ud800\"",
+      "newtonsoft": "\"\ud800\""
+    },
+    {
+      "input": "<>&'",
+      "json_write": "\"<>&'\"",
+      "newtonsoft": "\"<>&'\""
+    }
+  ],
+  "numbers": [
+    {
+      "raw": "0",
+      "type": "long",
+      "value": "0"
+    },
+    {
+      "raw": "-0",
+      "type": "long",
+      "value": "0"
+    },
+    {
+      "raw": "42",
+      "type": "long",
+      "value": "42"
+    },
+    {
+      "raw": "-42",
+      "type": "long",
+      "value": "-42"
+    },
+    {
+      "raw": "9223372036854775807",
+      "type": "long",
+      "value": "9223372036854775807"
+    },
+    {
+      "raw": "9223372036854775808",
+      "type": "double",
+      "value": "9.223372036854776E+18"
+    },
+    {
+      "raw": "-9223372036854775808",
+      "type": "long",
+      "value": "-9223372036854775808"
+    },
+    {
+      "raw": "-9223372036854775809",
+      "type": "double",
+      "value": "-9.223372036854776E+18"
+    },
+    {
+      "raw": "1.0",
+      "type": "double",
+      "value": "1"
+    },
+    {
+      "raw": "1e3",
+      "type": "double",
+      "value": "1000"
+    },
+    {
+      "raw": "1E3",
+      "type": "double",
+      "value": "1000"
+    },
+    {
+      "raw": "12.5",
+      "type": "double",
+      "value": "12.5"
+    },
+    {
+      "raw": "1e400",
+      "type": "double",
+      "value": "Infinity"
+    },
+    {
+      "raw": "-1e400",
+      "type": "double",
+      "value": "-Infinity"
+    },
+    {
+      "raw": "1e-400",
+      "type": "double",
+      "value": "0"
+    }
+  ]
+}

@@ -1,0 +1,619 @@
+{
+  "source": "ab-assignment-unity d3d17a3 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "description": "MeticaIngestEventSender.BuildBody (byte-exact request bodies; payload entries are [key, type, value] as in event-validation.json), Encode (query values), AssignmentEngine.EncodeCustomIds (custom_user_ids), BackoffMs and IsPermanentFailure. Request URLs: {base}/ingest/v1/events?appId=Encode(appId)&userId=Encode(userId)&platform=android; see scenarios.json for full requests.",
+  "bodies": [
+    {
+      "name": "unity golden body",
+      "app_id": "test-app-id",
+      "platform": "android",
+      "consent_status": "granted",
+      "events": [
+        {
+          "name": "upliftAssignment",
+          "event_id": "134e4d62-421c-437a-975d-b3b5545ddfbe",
+          "event_time_ms": 1792592101176,
+          "user_id": "6c0f2b0e9d6a4f7f8a0c1d2e3f405162",
+          "payload": [
+            [
+              "experiment_id",
+              "s",
+              "studio_mygame-20261016-50"
+            ],
+            [
+              "group",
+              "s",
+              "metica"
+            ],
+            [
+              "metica_route",
+              "b",
+              true
+            ],
+            [
+              "metica_percentage",
+              "d",
+              "50"
+            ],
+            [
+              "config_source",
+              "s",
+              "remote_this_session"
+            ],
+            [
+              "session_id",
+              "s",
+              "18e09451d68345aeacfe1f44cfdbb6e1"
+            ],
+            [
+              "activity_date_utc",
+              "s",
+              "2026-10-21"
+            ],
+            [
+              "fetch_latency_ms",
+              "l",
+              812
+            ],
+            [
+              "error",
+              "n"
+            ]
+          ]
+        }
+      ],
+      "body": "{\"events\":[{\"eventType\":\"upliftAssignment\",\"eventId\":\"134e4d62-421c-437a-975d-b3b5545ddfbe\",\"appId\":\"test-app-id\",\"eventTime\":1792592101176,\"userId\":\"6c0f2b0e9d6a4f7f8a0c1d2e3f405162\",\"platform\":\"android\",\"customPayload\":{\"experiment_id\":\"studio_mygame-20261016-50\",\"group\":\"metica\",\"metica_route\":true,\"metica_percentage\":50.0,\"config_source\":\"remote_this_session\",\"session_id\":\"18e09451d68345aeacfe1f44cfdbb6e1\",\"activity_date_utc\":\"2026-10-21\",\"fetch_latency_ms\":812,\"error\":null,\"consent_status\":\"granted\"}}]}"
+    },
+    {
+      "name": "two events, escapes and numbers",
+      "app_id": "my\"app",
+      "platform": "android",
+      "consent_status": "unknown",
+      "events": [
+        {
+          "name": "upliftConfigFetch",
+          "event_id": "00000000-0000-4000-8000-000000000001",
+          "event_time_ms": 0,
+          "user_id": "u1",
+          "payload": [
+            [
+              "rc_received",
+              "b",
+              false
+            ],
+            [
+              "fetch_status",
+              "s",
+              "timeout"
+            ],
+            [
+              "fetch_latency_ms",
+              "l",
+              10000
+            ],
+            [
+              "error",
+              "s",
+              "line\nbreak\ttab\u0001\u001f\"q\"\\ \u2028\u2029\u0085 \u00e9\ud83d\ude00 </script>"
+            ]
+          ]
+        },
+        {
+          "name": "upliftAdsInit",
+          "event_id": "00000000-0000-4000-8000-000000000002",
+          "event_time_ms": -1,
+          "user_id": "u1",
+          "payload": [
+            [
+              "elapsed_ms",
+              "l",
+              0
+            ],
+            [
+              "metica_percentage",
+              "d",
+              "12.34"
+            ],
+            [
+              "small",
+              "d",
+              "0.0001"
+            ],
+            [
+              "tiny",
+              "d",
+              "1E-07"
+            ],
+            [
+              "big",
+              "d",
+              "1E+21"
+            ],
+            [
+              "neg",
+              "d",
+              "-2.5"
+            ],
+            [
+              "int",
+              "i",
+              3
+            ],
+            [
+              "max",
+              "l",
+              9223372036854775807
+            ],
+            [
+              "min",
+              "l",
+              -9223372036854775808
+            ]
+          ]
+        }
+      ],
+      "body": "{\"events\":[{\"eventType\":\"upliftConfigFetch\",\"eventId\":\"00000000-0000-4000-8000-000000000001\",\"appId\":\"my\\\"app\",\"eventTime\":0,\"userId\":\"u1\",\"platform\":\"android\",\"customPayload\":{\"rc_received\":false,\"fetch_status\":\"timeout\",\"fetch_latency_ms\":10000,\"error\":\"line\\nbreak\\ttab\\u0001\\u001f\\\"q\\\"\\\\ \\u2028\\u2029\\u0085 \u00e9\ud83d\ude00 </script>\",\"consent_status\":\"unknown\"}},{\"eventType\":\"upliftAdsInit\",\"eventId\":\"00000000-0000-4000-8000-000000000002\",\"appId\":\"my\\\"app\",\"eventTime\":-1,\"userId\":\"u1\",\"platform\":\"android\",\"customPayload\":{\"elapsed_ms\":0,\"metica_percentage\":12.34,\"small\":0.0001,\"tiny\":1E-07,\"big\":1E+21,\"neg\":-2.5,\"int\":3,\"max\":9223372036854775807,\"min\":-9223372036854775808,\"consent_status\":\"unknown\"}}]}"
+    },
+    {
+      "name": "empty payload, null platform",
+      "app_id": "a",
+      "platform": null,
+      "consent_status": "denied",
+      "events": [
+        {
+          "name": "upliftAssignment",
+          "event_id": "00000000-0000-4000-8000-000000000003",
+          "event_time_ms": 1,
+          "user_id": "",
+          "payload": []
+        }
+      ],
+      "body": "{\"events\":[{\"eventType\":\"upliftAssignment\",\"eventId\":\"00000000-0000-4000-8000-000000000003\",\"appId\":\"a\",\"eventTime\":1,\"userId\":\"\",\"platform\":null,\"customPayload\":{\"consent_status\":\"denied\"}}]}"
+    }
+  ],
+  "encode": [
+    {
+      "input": " a b*-_.~/\u00e9 ",
+      "output": "a%20b*-_.%7E%2F%C3%A9"
+    },
+    {
+      "input": "testApp",
+      "output": "testApp"
+    },
+    {
+      "input": "6c0f2b0e9d6a4f7f8a0c1d2e3f405162",
+      "output": "6c0f2b0e9d6a4f7f8a0c1d2e3f405162"
+    },
+    {
+      "input": "",
+      "output": ""
+    },
+    {
+      "input": null,
+      "output": ""
+    },
+    {
+      "input": "a+b=c&d?e#f",
+      "output": "a%2Bb%3Dc%26d%3Fe%23f"
+    },
+    {
+      "input": "\u65e5\u672c",
+      "output": "%E6%97%A5%E6%9C%AC"
+    },
+    {
+      "input": "\ud83d\ude00",
+      "output": "%F0%9F%98%80"
+    },
+    {
+      "input": "\ud800",
+      "output": "%EF%BF%BD"
+    },
+    {
+      "input": "\u00a0x\u00a0",
+      "output": "x"
+    },
+    {
+      "input": "\tx\n",
+      "output": "x"
+    },
+    {
+      "input": "%41",
+      "output": "%2541"
+    },
+    {
+      "input": "A-Z_a.z*0~9!'()",
+      "output": "A-Z_a.z*0%7E9%21%27%28%29"
+    }
+  ],
+  "custom_user_ids": [
+    {
+      "pairs": [],
+      "output": ""
+    },
+    {
+      "pairs": [
+        [
+          "device_unique_identifier",
+          "abc"
+        ]
+      ],
+      "output": "device_unique_identifier=abc"
+    },
+    {
+      "pairs": [
+        [
+          "player",
+          "p,1 x"
+        ],
+        [
+          "device_unique_identifier",
+          "abc="
+        ]
+      ],
+      "output": "device_unique_identifier=abc%3D,player=p%2C1%20x"
+    },
+    {
+      "pairs": [
+        [
+          "b",
+          "2"
+        ],
+        [
+          "a",
+          "1"
+        ],
+        [
+          "B",
+          "3"
+        ],
+        [
+          "_",
+          "4"
+        ],
+        [
+          "~",
+          "5"
+        ]
+      ],
+      "output": "B=3,_=4,a=1,b=2,~=5"
+    },
+    {
+      "pairs": [
+        [
+          "login",
+          "!*'()~-._"
+        ],
+        [
+          "\u00e9",
+          "\ud83d\ude00"
+        ]
+      ],
+      "output": "login=%21%2A%27%28%29~-._,%C3%A9=%F0%9F%98%80"
+    },
+    {
+      "pairs": [
+        [
+          "Z",
+          "z"
+        ],
+        [
+          "a",
+          "A"
+        ],
+        [
+          "\u00e9",
+          "e"
+        ]
+      ],
+      "output": "Z=z,a=A,%C3%A9=e"
+    }
+  ],
+  "backoff": [
+    {
+      "failed_sends": 0,
+      "jitter": 0.5,
+      "delay_ms": 500
+    },
+    {
+      "failed_sends": 0,
+      "jitter": 0.75,
+      "delay_ms": 750
+    },
+    {
+      "failed_sends": 0,
+      "jitter": 1.0,
+      "delay_ms": 1000
+    },
+    {
+      "failed_sends": 0,
+      "jitter": 0.123456789,
+      "delay_ms": 123
+    },
+    {
+      "failed_sends": 1,
+      "jitter": 0.5,
+      "delay_ms": 1000
+    },
+    {
+      "failed_sends": 1,
+      "jitter": 0.75,
+      "delay_ms": 1500
+    },
+    {
+      "failed_sends": 1,
+      "jitter": 1.0,
+      "delay_ms": 2000
+    },
+    {
+      "failed_sends": 1,
+      "jitter": 0.123456789,
+      "delay_ms": 246
+    },
+    {
+      "failed_sends": 2,
+      "jitter": 0.5,
+      "delay_ms": 2000
+    },
+    {
+      "failed_sends": 2,
+      "jitter": 0.75,
+      "delay_ms": 3000
+    },
+    {
+      "failed_sends": 2,
+      "jitter": 1.0,
+      "delay_ms": 4000
+    },
+    {
+      "failed_sends": 2,
+      "jitter": 0.123456789,
+      "delay_ms": 493
+    },
+    {
+      "failed_sends": 3,
+      "jitter": 0.5,
+      "delay_ms": 4000
+    },
+    {
+      "failed_sends": 3,
+      "jitter": 0.75,
+      "delay_ms": 6000
+    },
+    {
+      "failed_sends": 3,
+      "jitter": 1.0,
+      "delay_ms": 8000
+    },
+    {
+      "failed_sends": 3,
+      "jitter": 0.123456789,
+      "delay_ms": 987
+    },
+    {
+      "failed_sends": 7,
+      "jitter": 0.5,
+      "delay_ms": 64000
+    },
+    {
+      "failed_sends": 7,
+      "jitter": 0.75,
+      "delay_ms": 96000
+    },
+    {
+      "failed_sends": 7,
+      "jitter": 1.0,
+      "delay_ms": 128000
+    },
+    {
+      "failed_sends": 7,
+      "jitter": 0.123456789,
+      "delay_ms": 15802
+    },
+    {
+      "failed_sends": 8,
+      "jitter": 0.5,
+      "delay_ms": 128000
+    },
+    {
+      "failed_sends": 8,
+      "jitter": 0.75,
+      "delay_ms": 192000
+    },
+    {
+      "failed_sends": 8,
+      "jitter": 1.0,
+      "delay_ms": 256000
+    },
+    {
+      "failed_sends": 8,
+      "jitter": 0.123456789,
+      "delay_ms": 31604
+    },
+    {
+      "failed_sends": 9,
+      "jitter": 0.5,
+      "delay_ms": 150000
+    },
+    {
+      "failed_sends": 9,
+      "jitter": 0.75,
+      "delay_ms": 225000
+    },
+    {
+      "failed_sends": 9,
+      "jitter": 1.0,
+      "delay_ms": 300000
+    },
+    {
+      "failed_sends": 9,
+      "jitter": 0.123456789,
+      "delay_ms": 37037
+    },
+    {
+      "failed_sends": 10,
+      "jitter": 0.5,
+      "delay_ms": 150000
+    },
+    {
+      "failed_sends": 10,
+      "jitter": 0.75,
+      "delay_ms": 225000
+    },
+    {
+      "failed_sends": 10,
+      "jitter": 1.0,
+      "delay_ms": 300000
+    },
+    {
+      "failed_sends": 10,
+      "jitter": 0.123456789,
+      "delay_ms": 37037
+    },
+    {
+      "failed_sends": 30,
+      "jitter": 0.5,
+      "delay_ms": 150000
+    },
+    {
+      "failed_sends": 30,
+      "jitter": 0.75,
+      "delay_ms": 225000
+    },
+    {
+      "failed_sends": 30,
+      "jitter": 1.0,
+      "delay_ms": 300000
+    },
+    {
+      "failed_sends": 30,
+      "jitter": 0.123456789,
+      "delay_ms": 37037
+    },
+    {
+      "failed_sends": 31,
+      "jitter": 0.5,
+      "delay_ms": 150000
+    },
+    {
+      "failed_sends": 31,
+      "jitter": 0.75,
+      "delay_ms": 225000
+    },
+    {
+      "failed_sends": 31,
+      "jitter": 1.0,
+      "delay_ms": 300000
+    },
+    {
+      "failed_sends": 31,
+      "jitter": 0.123456789,
+      "delay_ms": 37037
+    },
+    {
+      "failed_sends": 1000,
+      "jitter": 0.5,
+      "delay_ms": 150000
+    },
+    {
+      "failed_sends": 1000,
+      "jitter": 0.75,
+      "delay_ms": 225000
+    },
+    {
+      "failed_sends": 1000,
+      "jitter": 1.0,
+      "delay_ms": 300000
+    },
+    {
+      "failed_sends": 1000,
+      "jitter": 0.123456789,
+      "delay_ms": 37037
+    }
+  ],
+  "permanent_failure": [
+    {
+      "status": 0,
+      "permanent": false
+    },
+    {
+      "status": 199,
+      "permanent": false
+    },
+    {
+      "status": 200,
+      "permanent": false
+    },
+    {
+      "status": 202,
+      "permanent": false
+    },
+    {
+      "status": 299,
+      "permanent": false
+    },
+    {
+      "status": 302,
+      "permanent": false
+    },
+    {
+      "status": 399,
+      "permanent": false
+    },
+    {
+      "status": 400,
+      "permanent": true
+    },
+    {
+      "status": 401,
+      "permanent": true
+    },
+    {
+      "status": 403,
+      "permanent": true
+    },
+    {
+      "status": 404,
+      "permanent": true
+    },
+    {
+      "status": 407,
+      "permanent": true
+    },
+    {
+      "status": 408,
+      "permanent": false
+    },
+    {
+      "status": 409,
+      "permanent": true
+    },
+    {
+      "status": 413,
+      "permanent": true
+    },
+    {
+      "status": 429,
+      "permanent": false
+    },
+    {
+      "status": 499,
+      "permanent": true
+    },
+    {
+      "status": 500,
+      "permanent": false
+    },
+    {
+      "status": 502,
+      "permanent": false
+    },
+    {
+      "status": 503,
+      "permanent": false
+    },
+    {
+      "status": 599,
+      "permanent": false
+    }
+  ]
+}

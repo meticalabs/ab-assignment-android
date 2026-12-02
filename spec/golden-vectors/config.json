@@ -1,0 +1,590 @@
+{
+  "source": "ab-assignment-unity d3d17a3 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "description": "AssignmentConfig.TryParse (ABAssignment.IsValidConfig): value -> valid with the parsed fields, or invalid with the exact error string",
+  "cases": [
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":0,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0",
+      "metica_percentage_bp": 0,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-100\",\"metica_percentage\":100,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-100",
+      "metica_percentage_bp": 10000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-12.5\",\"metica_percentage\":12.5,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-12.5",
+      "metica_percentage_bp": 1250,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0.05\",\"metica_percentage\":0.05,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0.05",
+      "metica_percentage_bp": 5,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"com.studio.mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "com.studio.mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":false}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": false
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50.00,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":5e1,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":5E+1,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":500e-1,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":-0,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0",
+      "metica_percentage_bp": 0,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":0.0,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0",
+      "metica_percentage_bp": 0,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":0e5,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0",
+      "metica_percentage_bp": 0,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-99.99\",\"metica_percentage\":99.99,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-99.99",
+      "metica_percentage_bp": 9999,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0.01\",\"metica_percentage\":0.01,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0.01",
+      "metica_percentage_bp": 1,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-33.33\",\"metica_percentage\":33.33,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-33.33",
+      "metica_percentage_bp": 3333,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-1\",\"metica_percentage\":1.000000000000000000000000000,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-1",
+      "metica_percentage_bp": 100,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261016-0.05\",\"metica_percentage\":0.05,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261016-0.05",
+      "metica_percentage_bp": 5,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"a-20240229-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "a-20240229-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"a-00010101-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "a-00010101-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"a-99991231-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "a-99991231-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":false,\"future_field\":{\"nested\":[1,2,{\"x\":null}]},\"other\":\"x\"}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": false
+    },
+    {
+      "value": " \t\n{\"enabled\":true,\"metica_percentage\":50,\"experiment_id\":\"studio_mygame-20261016-50\"}\r\n",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"Com.studio.mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"Com.studio.mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"com-studio-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"com-studio-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-050\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_mygame-20261016-050\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50.0\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_mygame-20261016-50.0\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-12.50\",\"metica_percentage\":12.5,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_mygame-20261016-12.50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-100.5\",\"metica_percentage\":100,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_mygame-20261016-100.5\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261332-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id datestamp \"20261332\" is not a real calendar date"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20260230-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id datestamp \"20260230\" is not a real calendar date"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":90,\"enabled\":true}",
+      "valid": false,
+      "error": "the percentage segment of experiment_id \"studio_mygame-20261016-50\" does not equal metica_percentage 90"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame_2026_10\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_mygame_2026_10\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_game_2026_10\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_game_2026_10\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\\n\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_mygame-20261016-50\n\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"a-20230229-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id datestamp \"20230229\" is not a real calendar date"
+    },
+    {
+      "value": "{\"experiment_id\":\"a-00000101-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id datestamp \"00000101\" is not a real calendar date"
+    },
+    {
+      "value": "{\"experiment_id\":\"a-20261016-101\",\"metica_percentage\":101,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 101 is not between 0 and 100"
+    },
+    {
+      "value": "{\"experiment_id\":\"a-2026101-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"a-2026101-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016--1\",\"metica_percentage\":-1,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage -1 is not between 0 and 100"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-5e1\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id \"studio_mygame-20261016-5e1\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-\\u0035\\u0030\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-50",
+      "metica_percentage_bp": 5000,
+      "enabled": true
+    },
+    {
+      "value": "{\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id is missing"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage is missing"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50}",
+      "valid": false,
+      "error": "enabled is missing"
+    },
+    {
+      "value": "{\"experiment_id\":50,\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id is not a string"
+    },
+    {
+      "value": "{\"experiment_id\":null,\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "experiment_id is not a string"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":\"50\",\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage is not a number"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":null,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage is not a number"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":\"true\"}",
+      "valid": false,
+      "error": "enabled is not a bool"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":1}",
+      "valid": false,
+      "error": "enabled is not a bool"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-100\",\"metica_percentage\":100.5,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 100.5 is not between 0 and 100"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":-1,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage -1 is not between 0 and 100"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-12.5\",\"metica_percentage\":12.501,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 12.501 has more than two decimals"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":-0.001,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage -0.001 is not between 0 and 100"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50.001,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 50.001 has more than two decimals"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":1e30,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 1e30 is out of range"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":1e400,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 1e400 is out of range"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":1e-30,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0",
+      "metica_percentage_bp": 0,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":4e-29,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0",
+      "metica_percentage_bp": 0,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":5e-29,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-0",
+      "metica_percentage_bp": 0,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-0\",\"metica_percentage\":6e-29,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 6e-29 has more than two decimals"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-12.5\",\"metica_percentage\":12.5000000000000000000000000001,\"enabled\":true}",
+      "valid": true,
+      "experiment_id": "studio_mygame-20261016-12.5",
+      "metica_percentage_bp": 1250,
+      "enabled": true
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-12.5\",\"metica_percentage\":12.500000000000000000000000001,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 12.500000000000000000000000001 has more than two decimals"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-12.5\",\"metica_percentage\":12.50000000000000000000000001,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 12.50000000000000000000000001 has more than two decimals"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":79228162514264337593543950335,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 79228162514264337593543950335 is not between 0 and 100"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":79228162514264337593543950336,\"enabled\":true}",
+      "valid": false,
+      "error": "metica_percentage 79228162514264337593543950336 is out of range"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
+      "valid": false,
+      "error": "config value is not valid JSON: duplicate key \"experiment_id\" at position 88"
+    },
+    {
+      "value": "[1,2]",
+      "valid": false,
+      "error": "config value is not a JSON object"
+    },
+    {
+      "value": "\"string\"",
+      "valid": false,
+      "error": "config value is not a JSON object"
+    },
+    {
+      "value": "50",
+      "valid": false,
+      "error": "config value is not a JSON object"
+    },
+    {
+      "value": "null",
+      "valid": false,
+      "error": "config value is not a JSON object"
+    },
+    {
+      "value": "true",
+      "valid": false,
+      "error": "config value is not a JSON object"
+    },
+    {
+      "value": "{\"experiment_id\":",
+      "valid": false,
+      "error": "config value is not valid JSON: unexpected end of input at position 17"
+    },
+    {
+      "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":true} x",
+      "valid": false,
+      "error": "config value is not valid JSON: unexpected trailing characters at position 84"
+    },
+    {
+      "value": "",
+      "valid": false,
+      "error": "config value is empty"
+    },
+    {
+      "value": "{",
+      "valid": false,
+      "error": "config value is not valid JSON: expected a string key at position 1"
+    },
+    {
+      "value": "{}",
+      "valid": false,
+      "error": "experiment_id is missing"
+    },
+    {
+      "value": "{\"a\":01}",
+      "valid": false,
+      "error": "config value is not valid JSON: expected ',' or '}' at position 6"
+    },
+    {
+      "value": "{\"a\":1.}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid number at position 7"
+    },
+    {
+      "value": "{\"a\":.5}",
+      "valid": false,
+      "error": "config value is not valid JSON: unexpected character '.' at position 5"
+    },
+    {
+      "value": "{\"a\":-}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid number at position 6"
+    },
+    {
+      "value": "{\"a\":+1}",
+      "valid": false,
+      "error": "config value is not valid JSON: unexpected character '+' at position 5"
+    },
+    {
+      "value": "{\"a\":1e}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid number at position 7"
+    },
+    {
+      "value": "{\"a\":tru}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid literal at position 5"
+    },
+    {
+      "value": "{\"a\":nul}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid literal at position 5"
+    },
+    {
+      "value": "{\"a\" 1}",
+      "valid": false,
+      "error": "config value is not valid JSON: expected ':' at position 5"
+    },
+    {
+      "value": "{\"a\":1,}",
+      "valid": false,
+      "error": "config value is not valid JSON: expected a string key at position 7"
+    },
+    {
+      "value": "{,}",
+      "valid": false,
+      "error": "config value is not valid JSON: expected a string key at position 1"
+    },
+    {
+      "value": "{\"a\":\"\\x\"}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid escape '\\x' at position 8"
+    },
+    {
+      "value": "{\"a\":\"\\u12\"}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid \\u escape at position 8"
+    },
+    {
+      "value": "{\"a\":\"\\u12g4\"}",
+      "valid": false,
+      "error": "config value is not valid JSON: invalid \\u escape at position 8"
+    },
+    {
+      "value": "{\"a\":\"line\nbreak\"}",
+      "valid": false,
+      "error": "config value is not valid JSON: control character in string at position 11"
+    },
+    {
+      "value": "{\"a\":\"unterminated",
+      "valid": false,
+      "error": "config value is not valid JSON: unterminated string at position 18"
+    },
+    {
+      "value": "{a:1}",
+      "valid": false,
+      "error": "config value is not valid JSON: expected a string key at position 1"
+    },
+    {
+      "value": "[1,]",
+      "valid": false,
+      "error": "config value is not valid JSON: unexpected character ']' at position 3"
+    },
+    {
+      "value": "{\"a\":[1 2]}",
+      "valid": false,
+      "error": "config value is not valid JSON: expected ',' or ']' at position 8"
+    },
+    {
+      "value": "\u00a0{}",
+      "valid": false,
+      "error": "config value is not valid JSON: unexpected character '\u00a0' at position 0"
+    },
+    {
+      "value": "{\"a\":1}\u00a0",
+      "valid": false,
+      "error": "config value is not valid JSON: unexpected trailing characters at position 7"
+    },
+    {
+      "value": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "valid": false,
+      "error": "config value is not a JSON object"
+    },
+    {
+      "value": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]",
+      "valid": false,
+      "error": "config value is not valid JSON: nesting too deep at position 64"
+    },
+    {
+      "value": null,
+      "valid": false,
+      "error": "config value is empty"
+    }
+  ]
+}

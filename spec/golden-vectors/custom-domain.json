@@ -1,0 +1,393 @@
+{
+  "source": "ab-assignment-unity d3d17a3 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "description": "CustomDomainValidator.Normalize(input) -> base_url, or the exact ArgumentException message in error. resolve: ResolveBaseUrl(input, production) where null/blank gives production.",
+  "cases": [
+    {
+      "input": "api.customer.com",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "https://api.customer.com",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "http://api.customer.com",
+      "base_url": "http://api.customer.com"
+    },
+    {
+      "input": "api.customer.com:8080",
+      "base_url": "https://api.customer.com:8080"
+    },
+    {
+      "input": "http://localhost:8080",
+      "base_url": "http://localhost:8080"
+    },
+    {
+      "input": "api.customer.com:",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "http://api.customer.com:",
+      "base_url": "http://api.customer.com"
+    },
+    {
+      "input": "https://api.customer.com/",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": " API.CUSTOMER.COM ",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "HTTPS://API.Customer.COM",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "api.customer.com.",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "  api.customer.com \n",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "127.0.0.1",
+      "base_url": "https://127.0.0.1"
+    },
+    {
+      "input": "012.1.1.1",
+      "base_url": "https://012.1.1.1"
+    },
+    {
+      "input": "127.1",
+      "base_url": "https://127.1"
+    },
+    {
+      "input": "http://localhost:3000",
+      "base_url": "http://localhost:3000"
+    },
+    {
+      "input": "API.Metica.COM.",
+      "base_url": "https://api.metica.com"
+    },
+    {
+      "input": "https://api.metica.com/",
+      "base_url": "https://api.metica.com"
+    },
+    {
+      "input": "api.metica.com:8443",
+      "base_url": "https://api.metica.com:8443"
+    },
+    {
+      "input": "https://api.customer.com:8080",
+      "base_url": "https://api.customer.com:8080"
+    },
+    {
+      "input": "https://api.customer.com:8080/",
+      "base_url": "https://api.customer.com:8080"
+    },
+    {
+      "input": "api.customer.com:0080",
+      "base_url": "https://api.customer.com:80"
+    },
+    {
+      "input": "api.customer.com:65535",
+      "base_url": "https://api.customer.com:65535"
+    },
+    {
+      "input": "api.customer.com:1",
+      "base_url": "https://api.customer.com:1"
+    },
+    {
+      "input": "a",
+      "base_url": "https://a"
+    },
+    {
+      "input": "a-b.c-d",
+      "base_url": "https://a-b.c-d"
+    },
+    {
+      "input": "xn--bcher-kva.example",
+      "base_url": "https://xn--bcher-kva.example"
+    },
+    {
+      "input": "https://api.customer.com.:443",
+      "base_url": "https://api.customer.com:443"
+    },
+    {
+      "input": "",
+      "error": "customDomain must not be blank"
+    },
+    {
+      "input": "   ",
+      "error": "customDomain must not be blank"
+    },
+    {
+      "input": "api customer.com",
+      "error": "customDomain must not contain whitespace: 'api customer.com'"
+    },
+    {
+      "input": "https://api.customer.com/metica",
+      "error": "customDomain must not contain a path, was '/metica': 'https://api.customer.com/metica'"
+    },
+    {
+      "input": "https://api.customer.com?env=test",
+      "error": "customDomain must not contain a query string: 'https://api.customer.com?env=test'"
+    },
+    {
+      "input": "https://api.customer.com#frag",
+      "error": "customDomain must not contain a fragment: 'https://api.customer.com#frag'"
+    },
+    {
+      "input": "https://user:pass@api.customer.com",
+      "error": "customDomain must not contain credentials: 'https://user:pass@api.customer.com'"
+    },
+    {
+      "input": "ftp://api.customer.com",
+      "error": "customDomain scheme must be https or http, was 'ftp': 'ftp://api.customer.com'"
+    },
+    {
+      "input": "file://api.customer.com",
+      "error": "customDomain scheme must be https or http, was 'file': 'file://api.customer.com'"
+    },
+    {
+      "input": "https://",
+      "error": "customDomain is not a valid host: 'https://'"
+    },
+    {
+      "input": "api.customer.com:0",
+      "error": "customDomain port must be between 1 and 65535, was 0: 'api.customer.com:0'"
+    },
+    {
+      "input": "api.customer.com:99999",
+      "error": "customDomain is not a valid host: 'api.customer.com:99999'"
+    },
+    {
+      "input": "api.customer.com:65536",
+      "error": "customDomain is not a valid host: 'api.customer.com:65536'"
+    },
+    {
+      "input": "api_customer.com",
+      "error": "customDomain host contains invalid characters: 'api_customer.com'"
+    },
+    {
+      "input": "api.customer.com?",
+      "error": "customDomain must not contain a query string: 'api.customer.com?'"
+    },
+    {
+      "input": "api.customer.com#",
+      "error": "customDomain must not contain a fragment: 'api.customer.com#'"
+    },
+    {
+      "input": ".api.customer.com",
+      "error": "customDomain is not a valid host: '.api.customer.com'"
+    },
+    {
+      "input": "..api.customer.com",
+      "error": "customDomain is not a valid host: '..api.customer.com'"
+    },
+    {
+      "input": "api..customer.com",
+      "error": "customDomain is not a valid host: 'api..customer.com'"
+    },
+    {
+      "input": "api.customer..com",
+      "error": "customDomain is not a valid host: 'api.customer..com'"
+    },
+    {
+      "input": "@api.customer.com",
+      "error": "customDomain must not contain credentials: '@api.customer.com'"
+    },
+    {
+      "input": "https://@api.customer.com",
+      "error": "customDomain must not contain credentials: 'https://@api.customer.com'"
+    },
+    {
+      "input": "api.customer.com/.",
+      "error": "customDomain must not contain a path, was '/.': 'api.customer.com/.'"
+    },
+    {
+      "input": "api.customer.com/..",
+      "error": "customDomain must not contain a path, was '/..': 'api.customer.com/..'"
+    },
+    {
+      "input": "api.customer.com/./",
+      "error": "customDomain must not contain a path, was '/./': 'api.customer.com/./'"
+    },
+    {
+      "input": "api.customer.com/%2e",
+      "error": "customDomain must not contain a path, was '/%2e': 'api.customer.com/%2e'"
+    },
+    {
+      "input": "user:pass@evil.example.com",
+      "error": "customDomain must not contain credentials: 'user:pass@evil.example.com'"
+    },
+    {
+      "input": "api.metica.com@evil.example.com",
+      "error": "customDomain must not contain credentials: 'api.metica.com@evil.example.com'"
+    },
+    {
+      "input": "api.metica.com\\@evil.example.com",
+      "error": "customDomain is not a valid host: 'api.metica.com\\@evil.example.com'"
+    },
+    {
+      "input": "//evil.example.com",
+      "error": "customDomain is not a valid host: '//evil.example.com'"
+    },
+    {
+      "input": "api.metica.com/evil",
+      "error": "customDomain must not contain a path, was '/evil': 'api.metica.com/evil'"
+    },
+    {
+      "input": "api.metica.com/../../admin",
+      "error": "customDomain must not contain a path, was '/../../admin': 'api.metica.com/../../admin'"
+    },
+    {
+      "input": "api.metica.com/smartfloors/v1/apps/other/init",
+      "error": "customDomain must not contain a path, was '/smartfloors/v1/apps/other/init': 'api.metica.com/smartfloors/v1/apps/other/init'"
+    },
+    {
+      "input": "api.metica.com%2F..%2Fadmin",
+      "error": "customDomain is not a valid host: 'api.metica.com%2F..%2Fadmin'"
+    },
+    {
+      "input": "api.metica.com%00.evil.example.com",
+      "error": "customDomain is not a valid host: 'api.metica.com%00.evil.example.com'"
+    },
+    {
+      "input": "api.metica.com?appId=attacker",
+      "error": "customDomain must not contain a query string: 'api.metica.com?appId=attacker'"
+    },
+    {
+      "input": "api.metica.com#@evil.example.com",
+      "error": "customDomain must not contain a fragment: 'api.metica.com#@evil.example.com'"
+    },
+    {
+      "input": "api.metica.com\r\nHost: evil.example.com",
+      "error": "customDomain must not contain whitespace: 'api.metica.com\r\nHost: evil.example.com'"
+    },
+    {
+      "input": "api.metica.com\nX-Injected: 1",
+      "error": "customDomain must not contain whitespace: 'api.metica.com\nX-Injected: 1'"
+    },
+    {
+      "input": "\u0430pi.metica.com",
+      "error": "customDomain must be ASCII only: '\u0430pi.metica.com'"
+    },
+    {
+      "input": "api.metica\u3002com",
+      "error": "customDomain must be ASCII only: 'api.metica\u3002com'"
+    },
+    {
+      "input": "javascript:alert(1)",
+      "error": "customDomain is not a valid host: 'javascript:alert(1)'"
+    },
+    {
+      "input": "file:///etc/passwd",
+      "error": "customDomain scheme must be https or http, was 'file': 'file:///etc/passwd'"
+    },
+    {
+      "input": "data:text/html,<script>alert(1)</script>",
+      "error": "customDomain is not a valid host: 'data:text/html,<script>alert(1)</script>'"
+    },
+    {
+      "input": "api.customer.com:abc",
+      "error": "customDomain is not a valid host: 'api.customer.com:abc'"
+    },
+    {
+      "input": "api.customer.com:-1",
+      "error": "customDomain is not a valid host: 'api.customer.com:-1'"
+    },
+    {
+      "input": "[::1]",
+      "error": "customDomain host contains invalid characters: '[::1]'"
+    },
+    {
+      "input": "https://[::1]:8080",
+      "error": "customDomain host contains invalid characters: 'https://[::1]:8080'"
+    },
+    {
+      "input": "api.customer.com:8080:90",
+      "error": "customDomain is not a valid host: 'api.customer.com:8080:90'"
+    },
+    {
+      "input": "https:///api.customer.com",
+      "error": "customDomain is not a valid host: 'https:///api.customer.com'"
+    },
+    {
+      "input": "HTTP://API.CUSTOMER.COM:80",
+      "base_url": "http://api.customer.com:80"
+    },
+    {
+      "input": "api.customer.com\u00a0",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "\u2003api.customer.com",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "api.customer.com\t",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "api.\tcustomer.com",
+      "error": "customDomain must not contain whitespace: 'api.\tcustomer.com'"
+    },
+    {
+      "input": "https://api.customer.com/?",
+      "error": "customDomain must not contain a query string: 'https://api.customer.com/?'"
+    },
+    {
+      "input": "https://api.customer.com/#",
+      "error": "customDomain must not contain a fragment: 'https://api.customer.com/#'"
+    },
+    {
+      "input": "a@b@c.com",
+      "error": "customDomain is not a valid host: 'a@b@c.com'"
+    },
+    {
+      "input": "1http://x.com",
+      "error": "customDomain is not a valid host: '1http://x.com'"
+    },
+    {
+      "input": "ht%tp://x.com",
+      "error": "customDomain is not a valid host: 'ht%tp://x.com'"
+    },
+    {
+      "input": "api.customer.com:99999999999999999999",
+      "error": "customDomain is not a valid host: 'api.customer.com:99999999999999999999'"
+    }
+  ],
+  "resolve": [
+    {
+      "input": null,
+      "base_url": "https://api-global-gateway.prod-eu.metica.com"
+    },
+    {
+      "input": "",
+      "base_url": "https://api-global-gateway.prod-eu.metica.com"
+    },
+    {
+      "input": " \t",
+      "base_url": "https://api-global-gateway.prod-eu.metica.com"
+    },
+    {
+      "input": "\t\n",
+      "base_url": "https://api-global-gateway.prod-eu.metica.com"
+    },
+    {
+      "input": "API.customer.com",
+      "base_url": "https://api.customer.com"
+    },
+    {
+      "input": "api.customer.com/path",
+      "error": "customDomain must not contain a path, was '/path': 'api.customer.com/path'"
+    },
+    {
+      "input": "api-global-gateway.prod-eu.metica.com",
+      "base_url": "https://api-global-gateway.prod-eu.metica.com"
+    }
+  ]
+}
