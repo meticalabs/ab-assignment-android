@@ -1,0 +1,117 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kover)
+
+    `maven-publish`
+}
+group = libs.versions.libraryGroupId.get()
+version = libs.versions.libraryVersionName.get()
+
+android {
+    namespace = "com.metica.abassignment"
+    compileSdk = libs.versions.compileSdk.get().toInt()
+
+    defaultConfig {
+        minSdk = libs.versions.minSdk.get().toInt()
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        // android.util.Log and Looper return defaults in plain JVM tests.
+        unitTests.isReturnDefaultValues = true
+        unitTests.all { it.maxHeapSize = "2g" }
+    }
+    // The shared golden vectors (spec/golden-vectors) are test resources, so the tests read the same files as the
+    // iOS port.
+    sourceSets.getByName("test").resources.srcDir(rootProject.file("spec"))
+
+    publishing {
+        singleVariant("release") {
+            withSourcesJar()
+        }
+    }
+}
+
+kotlin {
+    explicitApi()
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
+}
+
+publishing {
+    publications {
+        register<MavenPublication>("release") {
+            groupId = libs.versions.libraryGroupId.get()
+            artifactId = libs.versions.libraryArtifactId.get()
+            version = libs.versions.libraryVersionName.get()
+            configurePom(pom)
+            afterEvaluate {
+                from(components["release"])
+            }
+        }
+    }
+    // Maven Central: add signing and the gradle-nexus publish plugin here, as in metica-android-sdk
+    // (ads/build.gradle.kts). Until then the library is consumed as source, through JitPack or publishToMavenLocal.
+}
+
+fun configurePom(pom: MavenPom) = with(pom) {
+    name.set("AB Assignment")
+    description.set(
+        "Deterministic on-device assignment of devices to a Metica group or a Baseline group, driven by one " +
+            "Firebase Remote Config parameter. Sends its events straight to Metica ingestion."
+    )
+    url.set("https://www.metica.com/")
+    licenses {
+        license {
+            name.set("AB Assignment License")
+            url.set("https://github.com/meticalabs/ab-assignment-android/blob/main/LICENSE.md")
+        }
+    }
+    developers {
+        developer {
+            name.set("Metica")
+            url.set("https://www.metica.com/")
+        }
+    }
+    scm {
+        connection.set("scm:git:github.com/meticalabs/ab-assignment-android.git")
+        developerConnection.set("scm:git:ssh://github.com/meticalabs/ab-assignment-android.git")
+        url.set("https://github.com/meticalabs/ab-assignment-android")
+    }
+}
+
+dependencies {
+    implementation(libs.kotlin.stdlib)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.startup.runtime)
+
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.mockk)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.okhttp.mockwebserver)
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes("*BuildConfig")
+            }
+        }
+    }
+}
