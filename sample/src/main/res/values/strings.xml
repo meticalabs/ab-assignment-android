@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AB Assignment sample</string>
+    <string name="start_ads">Start ads</string>
+    <string name="show_interstitial">Show interstitial</string>
+    <string name="user_id">User id: %1$s</string>
+</resources>

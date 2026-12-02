@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ab-assignment-android"
 include(":ab-assignment")
+include(":sample")
