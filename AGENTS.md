@@ -2,7 +2,7 @@
 
 ## What this is
 
-A Kotlin port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) (2.2.1, commit d3d17a3).
+A Kotlin port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) (2.3.0, commit 8c213cf).
 The iOS port ([ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios)) follows the same behaviour.
 
 ## Structure

@@ -7,6 +7,7 @@ import java.util.UUID
  * State and logic behind [ABAssignment]. One instance per process. A port of the Unity package's AssignmentEngine.cs.
  *
  * @param platform "android"; null in tests that check that events are discarded instead of sent.
+ * @param readAppVersion returns the app version; called once, on the main thread, at session start.
  * @param jitter backoff jitter factor in [0.5, 1.0].
  * @param isDevelopmentBuild true in debuggable builds (Unity: the editor and development builds), where the debug
  * override works and requests are logged.
@@ -17,6 +18,7 @@ internal class AssignmentEngine(
     private val clock: Clock,
     transport: IngestTransport,
     private val platform: String?,
+    private val readAppVersion: () -> String?,
     jitter: () -> Double,
     private val isDevelopmentBuild: () -> Boolean,
     private val startDriver: () -> Unit,
@@ -38,6 +40,9 @@ internal class AssignmentEngine(
     private var userId = ""
     private var sessionId = ""
     private var sessionError: String? = null
+
+    // Read once at session start; null when unknown.
+    private var appVersion: String? = null
     private var initMs = 0L
 
     // A valid Firebase value received in this session before the group was decided.
@@ -114,6 +119,11 @@ internal class AssignmentEngine(
         } catch (e: Exception) {
             AssignmentLog.error("Starting the session failed; the device will be unassigned this session: $e")
             sessionError = truncate(e.javaClass.simpleName + ": " + (e.message ?: ""))
+        }
+        try {
+            appVersion = normalizeAppVersion(readAppVersion())
+        } catch (e: Exception) {
+            AssignmentLog.error("Could not read the app version; events are sent without it: $e")
         }
         // Separate, so a failure above does not leave earlier sessions' events unloaded (and then overwritten).
         try {
@@ -841,6 +851,7 @@ internal class AssignmentEngine(
         e.eventId = UUID.randomUUID().toString()
         e.eventTimeMs = clock.utcNowMs
         e.userId = userId
+        e.appVersion = appVersion
         queue.enqueue(e)
         notifyListeners(eventName, e.payload)
         sender.trySend()
@@ -937,6 +948,14 @@ internal class AssignmentEngine(
                     .append(DotNetText.escapeDataString(ids.getValue(source)))
             }
             return sb.toString()
+        }
+
+        /** Null or empty means unknown (null); a longer value is capped like a payload string. */
+        fun normalizeAppVersion(appVersion: String?): String? {
+            if (appVersion.isNullOrEmpty()) {
+                return null
+            }
+            return EventValidation.cap(appVersion)
         }
 
         /** Guid.NewGuid().ToString("N"): 32 lowercase hex digits. */

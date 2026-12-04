@@ -16,6 +16,9 @@ internal class QueuedEvent(
     var eventTimeMs: Long = 0
 
     var userId: String = ""
+
+    /** The app version when the event was logged; null when unknown, and then not sent. */
+    var appVersion: String? = null
 }
 
 /**
@@ -67,6 +70,10 @@ internal class EventQueue(private val store: KeyValueStore) {
                 completeOldEvent(e)
                 completed = true
             }
+            val appVersion = entry[APP_VERSION_FIELD] as? String
+            if (appVersion != null) {
+                e.appVersion = appVersion
+            }
             events.add(e)
         }
         if (completed) {
@@ -117,6 +124,7 @@ internal class EventQueue(private val store: KeyValueStore) {
             item[ID_FIELD] = e.eventId
             item[TIME_FIELD] = e.eventTimeMs
             item[USER_FIELD] = e.userId
+            item[APP_VERSION_FIELD] = e.appVersion
             items.add(item)
         }
         store.setString(STORE_KEY, Json.write(items))
@@ -134,6 +142,9 @@ internal class EventQueue(private val store: KeyValueStore) {
         private const val ID_FIELD = "id"
         private const val TIME_FIELD = "time"
         private const val USER_FIELD = "user"
+
+        // Absent in queues stored by Unity 2.2.1 and earlier; such events are sent without an app version.
+        private const val APP_VERSION_FIELD = "app_version"
 
         private fun roundTrip(values: Map<String, Any?>): MutableMap<String, Any?> {
             val copy = Json.tryParse(Json.write(values)).value as Map<*, *>

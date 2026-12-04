@@ -33,13 +33,29 @@ internal class IngestTest : AssignmentTestBase() {
         e.eventId = "134e4d62-421c-437a-975d-b3b5545ddfbe"
         e.eventTimeMs = 1792592101176L
         e.userId = "6c0f2b0e9d6a4f7f8a0c1d2e3f405162"
+        e.appVersion = "1.0.36"
         val body = MeticaIngestEventSender.buildBody(listOf(e), "test-app-id", ANDROID, "granted")
         val golden =
             "{\"events\":[{\"eventType\":\"upliftAssignment\",\"eventId\":\"134e4d62-421c-437a-975d-b3b5545ddfbe\"," +
                 "\"appId\":\"test-app-id\",\"eventTime\":1792592101176,\"userId\":\"6c0f2b0e9d6a4f7f8a0c1d2e3f405162\"," +
-                "\"platform\":\"android\",\"customPayload\":{\"experiment_id\":\"studio_mygame-20261016-50\",\"group\":\"metica\",\"metica_route\":true," +
+                "\"platform\":\"android\",\"appVersion\":\"1.0.36\",\"customPayload\":{\"experiment_id\":\"studio_mygame-20261016-50\",\"group\":\"metica\",\"metica_route\":true," +
                 "\"metica_percentage\":50.0,\"config_source\":\"remote_this_session\",\"session_id\":\"18e09451d68345aeacfe1f44cfdbb6e1\"," +
                 "\"activity_date_utc\":\"2026-10-21\",\"fetch_latency_ms\":812,\"error\":null,\"consent_status\":\"granted\"}}]}"
+        assertEquals(golden, body)
+    }
+
+    // Unity: IngestTests.BodyLeavesOutAnUnknownAppVersion
+    @Test
+    fun `body leaves out an unknown app version`() {
+        val e = QueuedEvent("upliftConfigFetch", linkedMapOf("fetch_status" to "timeout"))
+        e.eventId = "134e4d62-421c-437a-975d-b3b5545ddfbe"
+        e.eventTimeMs = 1792592101176L
+        e.userId = "u1"
+        val body = MeticaIngestEventSender.buildBody(listOf(e), "test-app-id", ANDROID, "unknown")
+        val golden =
+            "{\"events\":[{\"eventType\":\"upliftConfigFetch\",\"eventId\":\"134e4d62-421c-437a-975d-b3b5545ddfbe\"," +
+                "\"appId\":\"test-app-id\",\"eventTime\":1792592101176,\"userId\":\"u1\",\"platform\":\"android\"," +
+                "\"customPayload\":{\"fetch_status\":\"timeout\",\"consent_status\":\"unknown\"}}]}"
         assertEquals(golden, body)
     }
 
@@ -57,10 +73,11 @@ internal class IngestTest : AssignmentTestBase() {
         val e = request.events[0]
         assertEquals(
             "no device or SDK version fields",
-            listOf("eventType", "eventId", "appId", "eventTime", "userId", "platform", "customPayload"),
+            listOf("eventType", "eventId", "appId", "eventTime", "userId", "platform", "appVersion", "customPayload"),
             e.keys.toList()
         )
         assertEquals("upliftAssignment", e.str("eventType"))
+        assertEquals(VERSION, e.str("appVersion"))
         assertTrue(LOWERCASE_UUID_V4.matches(e.str("eventId")!!))
         assertEquals(APP_ID, e.str("appId"))
         assertTrue("an integer", (e["eventTime"] as JsonNumber).toLongOrDouble() is Long)
@@ -442,6 +459,7 @@ internal class IngestTest : AssignmentTestBase() {
         assertEquals("user-0", e.str("userId"))
         assertEquals(10000L, e.obj("customPayload").long("fetch_latency_ms"))
         assertEquals("android", e.str("platform"))
+        assertFalse("the version that logged it is unknown", e.containsKey("appVersion"))
         assertEquals(0, storedQueue().size)
     }
 
@@ -471,6 +489,78 @@ internal class IngestTest : AssignmentTestBase() {
             listOf("eventType", "eventId", "appId", "eventTime", "userId", "platform", "customPayload"),
             e.keys.toList()
         )
+    }
+
+    // Unity: IngestTests.EventKeepsTheAppVersionItWasLoggedWith
+    @Test
+    fun `event keeps the app version it was logged with`() {
+        transport.autoStatus = null
+        newProcess()
+        ABAssignment.reportRemoteConfig(RemoteConfigStatus.FETCH_FAILED, null, "offline")
+        assertEquals(VERSION, (storedQueue()[0] as Map<*, *>)["app_version"])
+
+        // The app is updated before the event is sent.
+        val before = transport.requests.size
+        transport.autoStatus = 202
+        appVersion = "1.0.37"
+        newProcess()
+        ABAssignment.reportRemoteConfig(RemoteConfigStatus.FETCH_FAILED, null, "offline")
+        val sent = transport.requests.drop(before).flatMap { it.events }
+        assertEquals(2, sent.size)
+        assertEquals("logged by the old build", VERSION, sent[0].str("appVersion"))
+        assertEquals("1.0.37", sent[1].str("appVersion"))
+        assertEquals(0, storedQueue().size)
+    }
+
+    // Unity: IngestTests.UnknownAppVersionIsLeftOut
+    @Test
+    fun `unknown app version is left out`() {
+        for (version in listOf(null, "")) {
+            tearDownBase()
+            setUpBase()
+            appVersion = version
+            startSessionCached(configA())
+            val e = transport.last.events[0]
+            assertEquals(
+                "'$version'",
+                listOf("eventType", "eventId", "appId", "eventTime", "userId", "platform", "customPayload"),
+                e.keys.toList()
+            )
+            assertTrue(errors.isEmpty())
+        }
+    }
+
+    // Unity: IngestTests.AppVersionReadFailureIsLoggedAndEventsAreSentWithoutIt
+    @Test
+    fun `app version read failure is logged and events are sent without it`() {
+        val engine = AssignmentEngine(
+            store, clock, transport, ANDROID, { throw IllegalStateException("no version") }, { 1.0 }, { true }, {}
+        )
+        engine.initialize(ABAssignmentOptions(APP_ID, API_KEY))
+        engine.reportRemoteConfig(RemoteConfigStatus.FETCH_FAILED, null, "offline")
+        assertEquals(1, errors.size)
+        assertTrue(errors[0], errors[0].startsWith("[ABAssignment] Could not read the app version; events are sent without it: "))
+        val e = transport.last.events[0]
+        assertEquals("upliftConfigFetch", e.str("eventType"))
+        assertFalse(e.containsKey("appVersion"))
+    }
+
+    // Unity: IngestTests.LongAppVersionIsCapped
+    @Test
+    fun `long app version is capped`() {
+        appVersion = "9".repeat(300)
+        startSessionCached(configA())
+        val sent = transport.last.events[0].str("appVersion")!!
+        assertEquals(200, sent.length)
+        assertTrue(sent.endsWith(EventValidation.TRUNCATION_SUFFIX))
+    }
+
+    // Unity: IngestTests.AppVersionIsNotInTheListenerPayload
+    @Test
+    fun `app version is not in the listener payload`() {
+        startSessionCached(configA())
+        assertFalse(assignments()[0].payload.containsKey("appVersion"))
+        assertFalse(assignments()[0].payload.containsKey("app_version"))
     }
 
     // Unity: IngestTests.PauseSendsAtOnceInsteadOfWaitingForTheBackoff

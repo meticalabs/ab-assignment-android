@@ -203,7 +203,8 @@ internal class MeticaIngestEventSender(
 
         /**
          * The request body. Each event has only what the uplift analysis needs: eventType (the event name), eventId,
-         * appId, eventTime (epoch ms), userId, platform and customPayload (with consent_status).
+         * appId, eventTime (epoch ms), userId, platform, appVersion (left out when unknown) and customPayload (with
+         * consent_status).
          */
         fun buildBody(batch: List<QueuedEvent>, appId: String, platform: String?, consentStatus: String): String {
             val events = ArrayList<Any?>(batch.size)
@@ -217,6 +218,9 @@ internal class MeticaIngestEventSender(
                 item["eventTime"] = e.eventTimeMs
                 item["userId"] = e.userId
                 item["platform"] = platform
+                if (e.appVersion != null) {
+                    item["appVersion"] = e.appVersion
+                }
                 item["customPayload"] = payload
                 events.add(item)
             }

@@ -104,7 +104,7 @@ internal class HttpTransportTest {
         server.enqueue(MockResponse().setResponseCode(202))
         val store = FakeStore()
         val engine = AssignmentEngine(
-            store, FakeClock(AssignmentTestBase.START), transport(), "android", { 1.0 }, { false }, {}
+            store, FakeClock(AssignmentTestBase.START), transport(), "android", { "1.0.36" }, { 1.0 }, { false }, {}
         )
         engine.initialize(ABAssignmentOptions("testApp", "test-api-key", "http://" + server.hostName + ":" + server.port))
         engine.reportRemoteConfig(RemoteConfigStatus.FETCH_FAILED, null, "offline")
