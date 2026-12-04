@@ -1,7 +1,7 @@
 {
-  "source": "ab-assignment-unity d3d17a3 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "source": "ab-assignment-unity 8c213cf (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
   "generated_by": "vectorgen (see spec/GENERATING.md)",
-  "description": "MeticaIngestEventSender.BuildBody (byte-exact request bodies; payload entries are [key, type, value] as in event-validation.json), Encode (query values), AssignmentEngine.EncodeCustomIds (custom_user_ids), BackoffMs and IsPermanentFailure. Request URLs: {base}/ingest/v1/events?appId=Encode(appId)&userId=Encode(userId)&platform=android; see scenarios.json for full requests.",
+  "description": "MeticaIngestEventSender.BuildBody (byte-exact request bodies; payload entries are [key, type, value] as in event-validation.json; appVersion is left out when app_version is null), Encode (query values), AssignmentEngine.EncodeCustomIds (custom_user_ids), BackoffMs and IsPermanentFailure. Request URLs: {base}/ingest/v1/events?appId=Encode(appId)&userId=Encode(userId)&platform=android; see scenarios.json for full requests.",
   "bodies": [
     {
       "name": "unity golden body",
@@ -14,6 +14,7 @@
           "event_id": "134e4d62-421c-437a-975d-b3b5545ddfbe",
           "event_time_ms": 1792592101176,
           "user_id": "6c0f2b0e9d6a4f7f8a0c1d2e3f405162",
+          "app_version": "1.0.36",
           "payload": [
             [
               "experiment_id",
@@ -62,7 +63,7 @@
           ]
         }
       ],
-      "body": "{\"events\":[{\"eventType\":\"upliftAssignment\",\"eventId\":\"134e4d62-421c-437a-975d-b3b5545ddfbe\",\"appId\":\"test-app-id\",\"eventTime\":1792592101176,\"userId\":\"6c0f2b0e9d6a4f7f8a0c1d2e3f405162\",\"platform\":\"android\",\"customPayload\":{\"experiment_id\":\"studio_mygame-20261016-50\",\"group\":\"metica\",\"metica_route\":true,\"metica_percentage\":50.0,\"config_source\":\"remote_this_session\",\"session_id\":\"18e09451d68345aeacfe1f44cfdbb6e1\",\"activity_date_utc\":\"2026-10-21\",\"fetch_latency_ms\":812,\"error\":null,\"consent_status\":\"granted\"}}]}"
+      "body": "{\"events\":[{\"eventType\":\"upliftAssignment\",\"eventId\":\"134e4d62-421c-437a-975d-b3b5545ddfbe\",\"appId\":\"test-app-id\",\"eventTime\":1792592101176,\"userId\":\"6c0f2b0e9d6a4f7f8a0c1d2e3f405162\",\"platform\":\"android\",\"appVersion\":\"1.0.36\",\"customPayload\":{\"experiment_id\":\"studio_mygame-20261016-50\",\"group\":\"metica\",\"metica_route\":true,\"metica_percentage\":50.0,\"config_source\":\"remote_this_session\",\"session_id\":\"18e09451d68345aeacfe1f44cfdbb6e1\",\"activity_date_utc\":\"2026-10-21\",\"fetch_latency_ms\":812,\"error\":null,\"consent_status\":\"granted\"}}]}"
     },
     {
       "name": "two events, escapes and numbers",
@@ -75,6 +76,7 @@
           "event_id": "00000000-0000-4000-8000-000000000001",
           "event_time_ms": 0,
           "user_id": "u1",
+          "app_version": "2.0 \"beta\" \u00e9\ud83d\ude00",
           "payload": [
             [
               "rc_received",
@@ -103,6 +105,7 @@
           "event_id": "00000000-0000-4000-8000-000000000002",
           "event_time_ms": -1,
           "user_id": "u1",
+          "app_version": null,
           "payload": [
             [
               "elapsed_ms",
@@ -152,7 +155,7 @@
           ]
         }
       ],
-      "body": "{\"events\":[{\"eventType\":\"upliftConfigFetch\",\"eventId\":\"00000000-0000-4000-8000-000000000001\",\"appId\":\"my\\\"app\",\"eventTime\":0,\"userId\":\"u1\",\"platform\":\"android\",\"customPayload\":{\"rc_received\":false,\"fetch_status\":\"timeout\",\"fetch_latency_ms\":10000,\"error\":\"line\\nbreak\\ttab\\u0001\\u001f\\\"q\\\"\\\\ \\u2028\\u2029\\u0085 \u00e9\ud83d\ude00 </script>\",\"consent_status\":\"unknown\"}},{\"eventType\":\"upliftAdsInit\",\"eventId\":\"00000000-0000-4000-8000-000000000002\",\"appId\":\"my\\\"app\",\"eventTime\":-1,\"userId\":\"u1\",\"platform\":\"android\",\"customPayload\":{\"elapsed_ms\":0,\"metica_percentage\":12.34,\"small\":0.0001,\"tiny\":1E-07,\"big\":1E+21,\"neg\":-2.5,\"int\":3,\"max\":9223372036854775807,\"min\":-9223372036854775808,\"consent_status\":\"unknown\"}}]}"
+      "body": "{\"events\":[{\"eventType\":\"upliftConfigFetch\",\"eventId\":\"00000000-0000-4000-8000-000000000001\",\"appId\":\"my\\\"app\",\"eventTime\":0,\"userId\":\"u1\",\"platform\":\"android\",\"appVersion\":\"2.0 \\\"beta\\\" \u00e9\ud83d\ude00\",\"customPayload\":{\"rc_received\":false,\"fetch_status\":\"timeout\",\"fetch_latency_ms\":10000,\"error\":\"line\\nbreak\\ttab\\u0001\\u001f\\\"q\\\"\\\\ \\u2028\\u2029\\u0085 \u00e9\ud83d\ude00 </script>\",\"consent_status\":\"unknown\"}},{\"eventType\":\"upliftAdsInit\",\"eventId\":\"00000000-0000-4000-8000-000000000002\",\"appId\":\"my\\\"app\",\"eventTime\":-1,\"userId\":\"u1\",\"platform\":\"android\",\"customPayload\":{\"elapsed_ms\":0,\"metica_percentage\":12.34,\"small\":0.0001,\"tiny\":1E-07,\"big\":1E+21,\"neg\":-2.5,\"int\":3,\"max\":9223372036854775807,\"min\":-9223372036854775808,\"consent_status\":\"unknown\"}}]}"
     },
     {
       "name": "empty payload, null platform",
@@ -165,6 +168,7 @@
           "event_id": "00000000-0000-4000-8000-000000000003",
           "event_time_ms": 1,
           "user_id": "",
+          "app_version": null,
           "payload": []
         }
       ],

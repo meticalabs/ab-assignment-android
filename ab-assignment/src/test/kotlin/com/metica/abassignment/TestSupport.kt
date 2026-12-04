@@ -129,6 +129,7 @@ internal abstract class AssignmentTestBase {
     protected lateinit var sink: FakeListener
     protected lateinit var transport: FakeTransport
     protected var platform: String? = ANDROID
+    protected var appVersion: String? = VERSION
     protected lateinit var errors: MutableList<String>
     protected lateinit var warnings: MutableList<String>
     private var previousHandler: ((LogLevel, String) -> Unit)? = null
@@ -140,6 +141,7 @@ internal abstract class AssignmentTestBase {
         sink = FakeListener()
         transport = FakeTransport()
         platform = ANDROID
+        appVersion = VERSION
         errors = ArrayList()
         warnings = ArrayList()
         previousHandler = AssignmentLog.handler
@@ -159,12 +161,12 @@ internal abstract class AssignmentTestBase {
     @After
     fun tearDownBase() {
         AssignmentLog.handler = previousHandler!!
-        ABAssignment.resetForTests(FakeStore(), FakeClock(START), FakeTransport(), ANDROID)
+        ABAssignment.resetForTests(FakeStore(), FakeClock(START), FakeTransport(), ANDROID, VERSION)
     }
 
     /** A new process over the same storage, not initialized and without the listener. */
     protected fun newBareProcess() {
-        ABAssignment.resetForTests(store, clock, transport, platform)
+        ABAssignment.resetForTests(store, clock, transport, platform, appVersion)
     }
 
     /**
@@ -227,6 +229,7 @@ internal abstract class AssignmentTestBase {
         const val API_KEY = "test-api-key"
 
         const val ANDROID = "android"
+        const val VERSION = "1.0.36"
 
         /** The tests' engine needs no Context; initialize only records it. */
         val NO_CONTEXT: android.content.Context = io.mockk.mockk(relaxed = true)

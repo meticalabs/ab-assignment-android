@@ -2,8 +2,8 @@
 
 The expected values in `golden-vectors/` were produced by running the Unity package's own C# code, not by any port.
 
-- Source: [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity) at commit `d3d17a3` (the 2.2.1
-  runtime plus documentation-only commits), all files in `Packages/com.abassignment.unity/Runtime/`, compiled unchanged.
+- Source: [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity) at commit `8c213cf` (the 2.3.0
+  runtime), all files in `Packages/com.abassignment.unity/Runtime/`, compiled unchanged.
 - Toolchain: .NET 8 SDK 8.0.428 on Linux x64, with Json.NET (Newtonsoft.Json) 13.0.2, the version in Unity's
   `com.unity.nuget.newtonsoft-json` 3.2.1 package that the Unity package depends on.
 - `DEVELOPMENT_BUILD` was defined, as in the Unity editor where the package's EditMode tests run, so the debug

@@ -47,13 +47,13 @@ internal class AndroidIntegrationTest {
     @After
     fun tearDown() {
         AssignmentLog.handler = previousHandler!!
-        ABAssignment.resetForTests(FakeStore(), FakeClock(AssignmentTestBase.START), FakeTransport(), "android")
+        ABAssignment.resetForTests(FakeStore(), FakeClock(AssignmentTestBase.START), FakeTransport(), "android", "1.0.36")
     }
 
     private fun prefs() = context.getSharedPreferences(SharedPreferencesStore.FILE_NAME, Context.MODE_PRIVATE)
 
     private fun engine(transport: IngestTransport = FakeTransport(), clock: Clock = FakeClock(AssignmentTestBase.START)) =
-        AssignmentEngine(SharedPreferencesStore { context }, clock, transport, "android", { 1.0 }, { true }, {})
+        AssignmentEngine(SharedPreferencesStore { context }, clock, transport, "android", { "1.0.36" }, { 1.0 }, { true }, {})
 
     @Test
     fun `shared preferences keep the user id, cache, enrolment and queue across engine instances`() {
@@ -142,6 +142,15 @@ internal class AndroidIntegrationTest {
     }
 
     @Test
+    fun `the production engine stores the versionName of the app with each event`() {
+        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).versionName = "3.4.5"
+        ABAssignment.resetForProduction(context)
+        ABAssignment.reportRemoteConfig(RemoteConfigStatus.FETCH_FAILED, null, "offline")
+        val queue = prefs().getString(EventQueue.STORE_KEY, null)!!
+        assertTrue(queue, queue.contains("\"app_version\":\"3.4.5\""))
+    }
+
+    @Test
     fun `seedUserId stores a carried-over id before the session starts and only then`() {
         ABAssignment.resetForProduction(null)
         assertTrue(ABAssignment.seedUserId(context, "6c0f2b0e9d6a4f7f8a0c1d2e3f405162"))
@@ -184,7 +193,7 @@ internal class AndroidIntegrationTest {
         val transport = FakeTransport()
         transport.autoStatus = 503
         val clock = FakeClock(AssignmentTestBase.START)
-        ABAssignment.resetForTests(FakeStore(), clock, transport, "android")
+        ABAssignment.resetForTests(FakeStore(), clock, transport, "android", "1.0.36")
         ABAssignment.initialize(context, ABAssignmentOptions("testApp", "test-api-key"))
         ABAssignment.current
         assertEquals(1, transport.requests.size)

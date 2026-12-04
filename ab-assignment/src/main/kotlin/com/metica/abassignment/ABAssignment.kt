@@ -298,12 +298,18 @@ public object ABAssignment {
     }
 
     /**
-     * Starts a new process-like state over the given storage, clock, transport and platform, with no backoff jitter,
-     * the debug override enabled and no driver. Tests only.
+     * Starts a new process-like state over the given storage, clock, transport, platform and app version, with no
+     * backoff jitter, the debug override enabled and no driver. Tests only.
      */
-    internal fun resetForTests(store: KeyValueStore, clock: Clock, transport: IngestTransport, platform: String?) {
+    internal fun resetForTests(
+        store: KeyValueStore,
+        clock: Clock,
+        transport: IngestTransport,
+        platform: String?,
+        appVersion: String?,
+    ) {
         production = false
-        engine = AssignmentEngine(store, clock, transport, platform, { 1.0 }, { true }, {})
+        engine = AssignmentEngine(store, clock, transport, platform, { appVersion }, { 1.0 }, { true }, {})
     }
 
     /** Back to a production engine over SharedPreferences. Tests only. */
@@ -335,6 +341,13 @@ public object ABAssignment {
         return (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
     }
 
+    /** versionName from the manifest, as the Metica SDK reads it (Unity: Application.version). */
+    private fun readAppVersion(): String? {
+        val context = applicationContext ?: return null
+        @Suppress("DEPRECATION")
+        return context.packageManager.getPackageInfo(context.packageName, 0).versionName
+    }
+
     private fun createEngine(): AssignmentEngine {
         val random = Random()
         val created = AssignmentEngine(
@@ -342,6 +355,7 @@ public object ABAssignment {
             DeviceClock(),
             HttpUrlConnectionTransport(),
             PLATFORM,
+            ::readAppVersion,
             { 0.5 + 0.5 * random.nextDouble() },
             ::isDebuggable,
             { AssignmentDriver.start() },

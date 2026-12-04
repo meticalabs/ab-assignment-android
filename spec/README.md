@@ -1,7 +1,7 @@
 # Shared golden vectors
 
 Test vectors for every port of AB Assignment (Android, iOS). The expected values come from the Unity package's C#
-code (ab-assignment-unity d3d17a3, the 2.2.1 runtime), not from any port; see [GENERATING.md](GENERATING.md). A port
+code (ab-assignment-unity 8c213cf, the 2.3.0 runtime), not from any port; see [GENERATING.md](GENERATING.md). A port
 is correct when it reproduces every file. The Android tests that read them are
 `ab-assignment/src/test/kotlin/com/metica/abassignment/GoldenVectorTest.kt` and `ScenarioRunner.kt`.
 
@@ -15,8 +15,15 @@ survive. Each file has `source` and `generated_by` fields, a `description`, and 
 | `custom-domain.json` | `cases`, `resolve` | custom domain input and the normalised `base_url` or the exact `error` message; `resolve` adds null and blank input (production) |
 | `event-validation.json` | `validate`, `cap` | event name and payload checks and the 200-character cap. Payload entries are `[key, type, value]` with type `s` string, `b` bool, `i` int, `l` long, `d` double (value as text: `1.5`, `NaN`, `Infinity`), `n` null, `o` empty object, `a` empty array. When a value has an unsupported type, the error names the platform's own type (.NET `Dictionary\`2`); compare only the text before ` has unsupported type ` |
 | `json.json` | `parse`, `doubles`, `strings`, `numbers` | the library's own JSON reader and writer (`Json.cs`), which formats stored values: parse results (`write` is the value written back) or exact errors; double and string formatting by the stored-value writer (`json_write`) and by the request body writer, Json.NET (`newtonsoft`); how a stored number reads back (`long` or `double`) |
-| `payloads.json` | `bodies`, `encode`, `custom_user_ids`, `backoff`, `permanent_failure` | byte-exact request bodies for given events; query value encoding; the `custom_user_ids` field; retry delays; which HTTP statuses drop a batch |
+| `payloads.json` | `bodies`, `encode`, `custom_user_ids`, `backoff`, `permanent_failure` | byte-exact request bodies for given events (an event's `app_version` null leaves `appVersion` out); query value encoding; the `custom_user_ids` field; retry delays; which HTTP statuses drop a batch |
 | `scenarios.json` | `scenarios` | end-to-end runs of the engine (see below) |
+
+## App version
+
+Events carry the app's user-facing version string in a top-level `appVersion` field (left out when unknown). Each port
+reads it once at session start from its platform: Unity `Application.version`, Android `PackageInfo.versionName`, iOS
+`CFBundleShortVersionString` (not `CFBundleVersion`, the build number). The vectors take the value as an input
+(`app_version` in `payloads.json` bodies and in the `new_process` step).
 
 ## Scenarios
 
@@ -28,8 +35,8 @@ and the main thread is the thread that runs the steps.
 | Step | Meaning |
 |---|---|
 | `seed_store` `key`, `value` | write a raw stored value |
-| `new_process` `initialize`, `listen`, `platform` | a new engine over the same store, clock and transport (a cold start); add the recording listener if `listen`; call `Initialize(app_id, api_key)` if `initialize`. `platform` null means events are logged and discarded instead of sent |
-| `new_processes` `count` | `count` times: `new_process` (initialised, listening) and read `Current` |
+| `new_process` `initialize`, `listen`, `platform`, `app_version` | a new engine over the same store, clock and transport (a cold start) whose app version reads `app_version`; add the recording listener if `listen`; call `Initialize(app_id, api_key)` if `initialize`. `platform` null means events are logged and discarded instead of sent. `app_version` null or empty means the app version is unknown, so `appVersion` is left out of the events |
+| `new_processes` `count` | `count` times: `new_process` (initialised, listening, with the last `platform` and `app_version`) and read `Current` |
 | `initialize` `app_id`, `api_key`, `custom_domain` | call `Initialize`; result `{"threw":false}` or `{"threw":true,"message":...}` |
 | `user_id`, `current`, `try_get_current`, `tag_placement` `placement` | call and record the result |
 | `report_remote_config` `status`, `value`, `error` | `success`, `fetch_failed` or `activation_failed` |

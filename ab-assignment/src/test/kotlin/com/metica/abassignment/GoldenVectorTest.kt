@@ -23,7 +23,7 @@ internal class GoldenVectorTest {
     @After
     fun tearDown() {
         AssignmentLog.handler = previousHandler!!
-        ABAssignment.resetForTests(FakeStore(), FakeClock(AssignmentTestBase.START), FakeTransport(), "android")
+        ABAssignment.resetForTests(FakeStore(), FakeClock(AssignmentTestBase.START), FakeTransport(), "android", "1.0.36")
     }
 
     @Test
@@ -148,6 +148,7 @@ internal class GoldenVectorTest {
                 q.eventId = e.str("event_id")!!
                 q.eventTimeMs = e.long("event_time_ms")
                 q.userId = e.str("user_id")!!
+                q.appVersion = e.str("app_version")
                 q
             }
             val body = MeticaIngestEventSender.buildBody(events, c.str("app_id")!!, c.str("platform"), c.str("consent_status")!!)

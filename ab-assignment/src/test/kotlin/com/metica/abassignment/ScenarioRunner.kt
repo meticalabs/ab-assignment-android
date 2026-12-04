@@ -15,6 +15,7 @@ internal class ScenarioRunner(private val appId: String, private val apiKey: Str
     private val results = ArrayList<Pair<Int, String>>()
     private val logs = ArrayList<Pair<String, String>>()
     private var platform: String? = "android"
+    private var appVersion: String? = "1.0.36"
     private var experimentCounter = 0
 
     private val listener = EventLoggedListener { name, payload -> events.add(name to IngestJson.write(payload)) }
@@ -72,7 +73,7 @@ internal class ScenarioRunner(private val appId: String, private val apiKey: Str
     }
 
     private fun newProcess(initialize: Boolean, listen: Boolean) {
-        ABAssignment.resetForTests(store, clock, transport, platform)
+        ABAssignment.resetForTests(store, clock, transport, platform, appVersion)
         if (listen) {
             ABAssignment.addEventLoggedListener(listener)
         }
@@ -86,6 +87,7 @@ internal class ScenarioRunner(private val appId: String, private val apiKey: Str
             "seed_store" -> store.values[step.str("key")!!] = step.str("value")!!
             "new_process" -> {
                 platform = step.str("platform")
+                appVersion = step.str("app_version")
                 newProcess(step["initialize"] as Boolean, step["listen"] as Boolean)
             }
             "new_processes" -> {
