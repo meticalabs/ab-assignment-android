@@ -329,6 +329,21 @@ internal class AssignmentTest : AssignmentTestBase() {
         assertFalse(result.runMetica)
     }
 
+    // Unity: AssignmentTests.KillSwitchAppliesInTheSameSessionWhenSavingTheConfigFails
+    @Test
+    fun `kill switch applies in the same session when saving the config fails`() {
+        setUserId(findUserId(EXPERIMENT_A, 5000, Group.METICA))
+        cacheConfig(configA())
+        store.throwOnWriteKey = AssignmentEngine.CONFIG_KEY
+        val result = startSession(configA(false))
+        assertEquals(Group.METICA, result.group)
+        assertEquals(AssignmentResult.SOURCE_REMOTE_THIS_SESSION, result.configSource)
+        assertFalse("the kill switch received this session applies", result.runMetica)
+        assertTrue(errors.any { it.contains("Saving the remote config failed") })
+        assertEquals(1, configFetches().size)
+        assertEquals("success", configFetches()[0].payload["fetch_status"])
+    }
+
     // Unity: AssignmentTests.KillSwitchWinsOverTheDebugOverride
     @Test
     fun `kill switch wins over the debug override`() {

@@ -396,7 +396,15 @@ internal class AssignmentEngine(
                     val parsed = AssignmentConfig.tryParse(valueOrNull)
                     val config = parsed.config
                     if (config != null) {
-                        cacheConfig(valueOrNull)
+                        // A failed save must not stop the value from deciding this session, so a kill switch received
+                        // before the group is needed still applies.
+                        try {
+                            cacheConfig(valueOrNull)
+                        } catch (e: Exception) {
+                            AssignmentLog.error(
+                                "Saving the remote config failed; it is not cached for later sessions: $e"
+                            )
+                        }
                         fetchStatus = "success"
                         if (current == null) {
                             remoteThisSession = config

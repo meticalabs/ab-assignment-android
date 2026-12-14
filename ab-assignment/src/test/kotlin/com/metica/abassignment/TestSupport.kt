@@ -15,6 +15,9 @@ internal class FakeStore : KeyValueStore {
     /** Reading this key throws, to simulate a storage failure. */
     var throwOnKey: String? = null
 
+    /** Writing this key throws, to simulate a failed save. */
+    var throwOnWriteKey: String? = null
+
     override fun getString(key: String): String? {
         checkThread()
         if (key == throwOnKey) {
@@ -25,6 +28,9 @@ internal class FakeStore : KeyValueStore {
 
     override fun setString(key: String, value: String) {
         checkThread()
+        if (key == throwOnWriteKey) {
+            throw IllegalStateException("storage failure")
+        }
         values[key] = value
     }
 
