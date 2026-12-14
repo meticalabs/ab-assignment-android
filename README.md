@@ -297,7 +297,7 @@ Run a debuggable build on a device or emulator. Every library log line starts wi
 | Ads shown | The placement in your ad logs starts with `metica|` or `baseline|` |
 | Client-managed group reported | `Client-managed group metica, experiment "", provider user <your id or "not known yet">, user <ABAssignment.userId>` |
 
-Debuggable builds also log each request (`POST <url> <body>`, never the API key).
+Debuggable builds also log each request (`POST <url> <body>`, never the API key). Release builds write `<hidden>` in place of user ids in these log lines.
 
 To test a fresh install: `adb shell pm clear <your.package.name>`. This also creates a new user id, so the device may land in the other group.
 
@@ -356,7 +356,7 @@ If your app has its own player id (a login or backend id), report it when it is 
 ABAssignment.reportCustomId(yourPlayerId, "login")   // the label is optional
 ```
 
-It sends one `upliftCustomIdMapping` event that pairs your id with `ABAssignment.userId`. Call it at any time, before or after `initialize` and after ads have started. It never changes the group or `ABAssignment.userId`. Call it on every launch: the library does not store the id and sends it once per session. The id, and the label if you give one, must not be blank and must be at most 200 characters; otherwise the call is ignored with an error log. Pass an opaque or hashed id, not an email address or phone number.
+It sends one `upliftCustomIdMapping` event that pairs your id with `ABAssignment.userId`. Call it at any time, before or after `initialize` and after ads have started. It never changes the group or `ABAssignment.userId`. Call it on every launch: the library sends it once per session and does not keep it for later sessions, except that the unsent event waits in the on-device event queue until Metica accepts it (see [Storage](#storage)). The id, and the label if you give one, must not be blank and must be at most 200 characters; otherwise the call is ignored with an error log. Pass an opaque or hashed id, not an email address or phone number.
 
 `addCustomUserId(source, id)` also works as in the Unity package; it stores the pair and adds all pairs to every `upliftAssignment` (`custom_user_ids`) instead of sending them at once. For the id you give the SDKs, use `reportCustomId`, not `addCustomUserId`.
 
@@ -446,6 +446,8 @@ A main-looper tick (every 100 ms) checks the 10 s fetch and 30 s ads-init deadli
 ### Storage
 
 SharedPreferences file `com.metica.abassignment`, with the Unity package's keys and value formats: `metica_assignment_user_id_v1`, `metica_assignment_config_v1`, `metica_assignment_v1` (enrolments, last 8), `metica_assignment_daily_v1`, `metica_assignment_custom_ids_v1`, `metica_assignment_debug_v1`, `metica_assignment_consent_v1`, `metica_assignment_queue_v1`.
+
+Ids kept on the device: the generated user id and the `addCustomUserId` pairs stay until the app data is cleared. The event queue keeps each unsent event with the ids it carries (the user id, and `custom_id`, `provider_user_id` or `custom_user_ids`) across app restarts, until Metica accepts or rejects it or the queue drops it as the oldest of more than 100.
 
 Moving a Unity game to this library: the Unity package keeps the same keys in Unity's PlayerPrefs, which on Android are a separate SharedPreferences file (`<package name>.v2.playerprefs`; to be verified for the Unity version in use). A future Unity wrapper can carry the user id over with `ABAssignment.seedUserId(context, id)` (restricted to the `com.metica` library group) before the session starts; it then has to remove this library's initializer entry from the merged manifest (as shown in [App start](#31-app-start)) so the session does not start first.
 

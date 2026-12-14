@@ -33,3 +33,7 @@ Differences that come from the platform:
 - Error texts that name an exception type use the Java type name and an empty text when the exception has no message
   (for example in the `error` of an `unassigned_error` row).
 - Enum arguments cannot hold values outside the enum, so the Unity checks for such values have no equivalent.
+
+Differences from Unity 2.3.0 that the Unity package does not have yet:
+
+- Release (non-debuggable) builds write `<hidden>` in place of user ids in log lines.
