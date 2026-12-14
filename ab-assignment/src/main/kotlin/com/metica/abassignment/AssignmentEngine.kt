@@ -129,7 +129,10 @@ internal class AssignmentEngine(
         try {
             queue.load(::completeOldEvent)
         } catch (e: Exception) {
-            AssignmentLog.error("Loading the stored event queue failed: $e")
+            AssignmentLog.error(
+                "Loading the stored event queue failed; it is kept for the next session, and " +
+                    "this session's events are sent but not stored: $e"
+            )
         }
         try {
             startDriver()

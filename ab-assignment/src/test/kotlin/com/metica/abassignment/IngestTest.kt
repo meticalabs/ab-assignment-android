@@ -2,6 +2,7 @@ package com.metica.abassignment
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -442,6 +443,30 @@ internal class IngestTest : AssignmentTestBase() {
         val resent = transport.last.events[0]
         assertEquals(eventId, resent.str("eventId"))
         assertEquals(eventTime, resent.long("eventTime"))
+        assertEquals(0, storedQueue().size)
+    }
+
+    // Unity: IngestTests.AFailedQueueReadKeepsTheStoredEventsForTheNextSession
+    @Test
+    fun `a failed queue read keeps the stored events for the next session`() {
+        transport.autoStatus = 503
+        startSessionCached(configA())
+        val storedEventId = transport.last.events[0].str("eventId")
+        val stored = store.values[EventQueue.STORE_KEY]
+
+        transport.autoStatus = 202
+        transport.requests.clear()
+        store.throwOnKey = EventQueue.STORE_KEY
+        startSession()
+        assertTrue(errors.any { it.contains("Loading the stored event queue failed") })
+        assertEquals("this session's event is still sent", 1, transport.requests.size)
+        assertNotEquals(storedEventId, transport.last.events[0].str("eventId"))
+        assertEquals("the stored queue is not overwritten", stored, store.values[EventQueue.STORE_KEY])
+
+        store.throwOnKey = null
+        transport.requests.clear()
+        newProcess()
+        assertTrue(transport.allEvents().any { it.str("eventId") == storedEventId })
         assertEquals(0, storedQueue().size)
     }
 

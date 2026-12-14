@@ -40,5 +40,7 @@ Differences from Unity 2.3.0 that the Unity package does not have yet:
 - A failed storage write is logged as an error; the next write tries again. The session keeps the values in memory.
 - A valid Firebase value decides the session even when caching it throws; the failure is logged as an error. Before,
   the exception left the value unused, so a kill switch received before the group was needed did not apply.
+- If reading the stored event queue throws at session start, the session does not write the queue, so the stored
+  events are kept for a later session. This session's events are still sent but not stored.
 - `custom_user_ids` never cuts an id: a pair that does not fit in 200 characters is left out with an error log. Unity
   cuts the value at 200 characters, in the middle of a pair.

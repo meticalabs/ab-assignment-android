@@ -447,7 +447,7 @@ A main-looper tick (every 100 ms) checks the 10 s fetch and 30 s ads-init deadli
 
 SharedPreferences file `com.metica.abassignment`, with the Unity package's keys and value formats: `metica_assignment_user_id_v1`, `metica_assignment_config_v1`, `metica_assignment_v1` (enrolments, last 8), `metica_assignment_daily_v1`, `metica_assignment_custom_ids_v1`, `metica_assignment_debug_v1`, `metica_assignment_consent_v1`, `metica_assignment_queue_v1`.
 
-Ids kept on the device: the generated user id and the `addCustomUserId` pairs stay until the app data is cleared. The event queue keeps each unsent event with the ids it carries (the user id, and `custom_id`, `provider_user_id` or `custom_user_ids`) across app restarts, until Metica accepts or rejects it or the queue drops it as the oldest of more than 100.
+Ids kept on the device: the generated user id and the `addCustomUserId` pairs stay until the app data is cleared. The event queue keeps each unsent event with the ids it carries (the user id, and `custom_id`, `provider_user_id` or `custom_user_ids`) across app restarts, until Metica accepts or rejects it or the queue drops it as the oldest of more than 100. If reading the stored queue fails at session start, it is left as it is for a later session; that session's events are sent but not stored.
 
 If a write to storage fails, the library logs `Could not write to storage; ...` as an error and tries again with the next write. The session goes on with the values it holds in memory; a value that was never written is lost when the app restarts (a new user id, or the previous Firebase value).
 
