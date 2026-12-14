@@ -295,9 +295,9 @@ Run a debuggable build on a device or emulator. Every library log line starts wi
 | Wrong app id or API key | `Metica ingestion rejected <n> event(s) with HTTP 401 ...` (or 403). Fix the values passed to `initialize`. |
 | `initialize` missing | `ABAssignment.Initialize has not been called yet; events are queued until it is.` |
 | Ads shown | The placement in your ad logs starts with `metica|` or `baseline|` |
-| Client-managed group reported | `Client-managed group metica, experiment "", provider user <your id or "not known yet">, user <ABAssignment.userId>` |
+| Client-managed group reported | `Client-managed group metica, experiment ""` (with `, provider user id not known yet` when you passed no provider id) |
 
-Debuggable builds also log each request (`POST <url> <body>`, never the API key). Release builds log no player ids: the generated user id and the provider user id appear as `(hidden)`, and no request body is logged.
+Debuggable builds also log one line per request with the host, the number of events and their names (never the URL query, the body or the API key). No build logs the generated user id, the provider user id, a game-supplied id or a request body; use an `EventLoggedListener` to see an event's fields.
 
 To test a fresh install: `adb shell pm clear <your.package.name>`. This also creates a new user id, so the device may land in the other group.
 

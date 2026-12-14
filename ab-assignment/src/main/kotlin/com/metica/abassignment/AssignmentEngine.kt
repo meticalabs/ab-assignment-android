@@ -180,10 +180,11 @@ internal class AssignmentEngine(
         }
         current = result
         lastSeenUtcDay = UtcTime.dayNumber(clock.utcNowMs)
+        // No user id in log lines, in any build: device logs can end up in bug reports and crash tools.
         AssignmentLog.info(
             "Group " + result.label + ", route " + routeText(result.runMetica) +
                 ", experiment \"" + result.experimentId + "\", source \"" + result.configSource +
-                "\", bucket " + result.bucket + ", user " + idForLog(result.userId)
+                "\", bucket " + result.bucket
         )
         if (!sender.isConfigured) {
             AssignmentLog.warning("ABAssignment.Initialize has not been called yet; events are queued until it is.")
@@ -351,9 +352,7 @@ internal class AssignmentEngine(
                 return
             }
             this.providerUserId = providerUserId
-            AssignmentLog.info(
-                "Provider user id " + idForLog(providerUserId) + " reported; sending $ASSIGNMENT_EVENT with it."
-            )
+            AssignmentLog.info("Provider user id reported; sending $ASSIGNMENT_EVENT with it.")
             emitAssignment()
             return
         }
@@ -364,14 +363,11 @@ internal class AssignmentEngine(
         )
         current = reported
         lastSeenUtcDay = UtcTime.dayNumber(clock.utcNowMs)
-        var providerText = "not known yet"
-        if (providerUserId != null) {
-            providerText = idForLog(providerUserId)
+        var message = "Client-managed group " + reported.label + ", experiment \"" + experiment + "\""
+        if (providerUserId == null) {
+            message += ", provider user id not known yet"
         }
-        AssignmentLog.info(
-            "Client-managed group " + reported.label + ", experiment \"" + experiment + "\", provider user " +
-                providerText + ", user " + idForLog(userId)
-        )
+        AssignmentLog.info(message)
         if (!sender.isConfigured) {
             AssignmentLog.warning("ABAssignment.Initialize has not been called yet; events are queued until it is.")
         }
@@ -926,16 +922,6 @@ internal class AssignmentEngine(
         return false
     }
 
-    /**
-     * The id in development builds; [HIDDEN_ID] in release builds, whose logs can end up in bug reports and crash tools.
-     */
-    private fun idForLog(id: String): String {
-        if (isDevelopmentBuild()) {
-            return id
-        }
-        return HIDDEN_ID
-    }
-
     /** Without the generated user id (storage failure) an event could not be tied to the player. */
     private fun checkUserId(api: String): Boolean {
         if (userId.isEmpty()) {
@@ -966,9 +952,6 @@ internal class AssignmentEngine(
         private const val MAX_ERROR_LENGTH = 256
 
         private const val REPORT_CUSTOM_ID = "ReportCustomId"
-
-        /** Written in release-build log lines in place of a user id. */
-        const val HIDDEN_ID = "(hidden)"
 
         /**
          * source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. At most 200 characters (the

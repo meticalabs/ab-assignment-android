@@ -36,10 +36,11 @@ Differences that come from the platform:
 - A failed SharedPreferences write (`commit()` returns false) is logged as an error; the next write tries again and the
   session keeps the values in memory. Unity's `PlayerPrefs.Save` reports no result.
 
-Fixes ported from ab-assignment-unity PR #9 (not released yet), with the same log texts:
+Fixes ported from ab-assignment-unity PR #9 (head a215242, not released yet), with the same log texts:
 
-- Release (non-debuggable) builds log no player ids: the generated user id and the provider user id appear as
-  `(hidden)`, and no request body is logged.
+- No log line contains the generated user id, the provider user id, a game-supplied id or a request body, in any
+  build. The group and client-assignment lines leave the ids out, and the per-request line in debuggable builds shows
+  the host, the number of events and their names.
 - A valid Firebase value decides the session even when caching it throws; the failure is logged as an error. Before,
   the exception left the value unused, so a kill switch received before the group was needed did not apply.
 - If reading the stored event queue throws at session start, the session does not write the queue, so the stored

@@ -138,6 +138,7 @@ internal abstract class AssignmentTestBase {
     protected var appVersion: String? = VERSION
     protected lateinit var errors: MutableList<String>
     protected lateinit var warnings: MutableList<String>
+    protected lateinit var infos: MutableList<String>
     private var previousHandler: ((LogLevel, String) -> Unit)? = null
 
     @Before
@@ -150,15 +151,19 @@ internal abstract class AssignmentTestBase {
         appVersion = VERSION
         errors = ArrayList()
         warnings = ArrayList()
+        infos = ArrayList()
         previousHandler = AssignmentLog.handler
         val errorList = errors
         val warningList = warnings
+        val infoList = infos
         AssignmentLog.handler = { level, message ->
             synchronized(errorList) {
                 if (level == LogLevel.ERROR) {
                     errorList.add(message)
                 } else if (level == LogLevel.WARNING) {
                     warningList.add(message)
+                } else {
+                    infoList.add(message)
                 }
             }
         }
