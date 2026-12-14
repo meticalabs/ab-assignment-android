@@ -250,30 +250,36 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals(2, errors.size)
     }
 
-    // Not in Unity 2.3.0, which cuts the value at 200 characters, in the middle of an id.
+    // Unity: EventTests.ACustomIdThatDoesNotFitIsLeftOutWholeNeverCut
     @Test
-    fun `custom ids that do not fit are left out whole, never cut`() {
+    fun `a custom id that does not fit is left out whole, never cut`() {
         startSessionCached(configA())
-        ABAssignment.addCustomUserId("a_login", "x".repeat(150))
-        ABAssignment.addCustomUserId("b_device", "y".repeat(60))
-        ABAssignment.addCustomUserId("c_short", "z".repeat(10))
-
-        val expected = "a_login=" + "x".repeat(150) + ",c_short=" + "z".repeat(10)
-        assertEquals(expected, assignments()[3].payload["custom_user_ids"])
-        assertTrue(errors.any { it.contains("Custom user id \"b_device\" was left out") })
-        assertFalse(errors.any { it.contains("a_login") || it.contains("c_short") })
-        assertFalse(transport.allEvents().any { it.obj("customPayload").toString().contains("[truncated]") })
+        ABAssignment.addCustomUserId("long", "x".repeat(250))
+        ABAssignment.addCustomUserId("player", "p-1")
+        assertEquals("player=p-1", assignments()[2].payload["custom_user_ids"])
+        assertTrue(
+            errors.any { it.contains("custom_user_ids is limited to 200 characters") && it.contains("the ids of long") }
+        )
     }
 
-    // Not in Unity 2.3.0.
+    // Unity: EventTests.CustomIdsBeyondTwoHundredCharactersKeepEveryIncludedPairWhole
     @Test
-    fun `a custom id longer than the cap on its own is never sent`() {
+    fun `custom ids beyond two hundred characters keep every included pair whole`() {
         startSessionCached(configA())
-        ABAssignment.addCustomUserId("login", "x".repeat(250))
-
-        assertEquals(2, assignments().size)
-        assertFalse(assignments()[1].payload.containsKey("custom_user_ids"))
-        assertTrue(errors.any { it.contains("Custom user id \"login\" was left out") })
+        val added = ArrayList<String>()
+        for (i in 0 until 12) {
+            val source = "source" + String.format(java.util.Locale.ROOT, "%02d", i)
+            val id = "player-id-$i"
+            ABAssignment.addCustomUserId(source, id)
+            added.add("$source=$id")
+        }
+        val sent = assignments()[assignments().size - 1].payload["custom_user_ids"] as String
+        assertTrue(sent.length <= EventValidation.MAX_STRING_LENGTH)
+        assertFalse(sent.endsWith(EventValidation.TRUNCATION_SUFFIX))
+        val pairs = sent.split(",")
+        assertTrue("every sent pair is a whole added pair", added.containsAll(pairs))
+        assertEquals("sorted by source, the first ones that fit", added.subList(0, pairs.size), pairs)
+        assertTrue(errors.any { it.contains("source11") })
     }
 
     // ---- upliftConfigFetch ----

@@ -802,7 +802,15 @@ internal class AssignmentEngine(
         payload["config_source"] = r.configSource
         payload["session_id"] = r.sessionId
         payload["activity_date_utc"] = date
-        val customIds = encodeCustomIds(loadCustomIds())
+        val omittedSources = ArrayList<String>()
+        val customIds = encodeCustomIds(loadCustomIds(), omittedSources)
+        if (omittedSources.isNotEmpty()) {
+            AssignmentLog.error(
+                "custom_user_ids is limited to " + EventValidation.MAX_STRING_LENGTH + " characters; the ids of " +
+                    omittedSources.joinToString(", ") + " were left out of " + ASSIGNMENT_EVENT +
+                    " instead of being cut."
+            )
+        }
         if (customIds.isNotEmpty()) {
             payload["custom_user_ids"] = customIds
         }
@@ -963,26 +971,27 @@ internal class AssignmentEngine(
         const val HIDDEN_ID = "(hidden)"
 
         /**
-         * source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. A pair that would make the
-         * value longer than the 200-character string cap is left out whole, so the cap never cuts an id.
+         * source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. At most 200 characters (the
+         * payload string limit): a pair that does not fit is left out whole and its source is added to
+         * [omittedSources], so no id is ever cut.
          */
-        fun encodeCustomIds(ids: Map<String, String>): String {
+        fun encodeCustomIds(ids: Map<String, String>, omittedSources: MutableList<String>): String {
             val sources = ids.keys.sorted()
             val sb = StringBuilder()
             for (source in sources) {
                 val pair = DotNetText.escapeDataString(source) + "=" + DotNetText.escapeDataString(ids.getValue(source))
-                var separator = ""
+                var length = pair.length
                 if (sb.isNotEmpty()) {
-                    separator = ","
+                    length++
                 }
-                if (sb.length + separator.length + pair.length > EventValidation.MAX_STRING_LENGTH) {
-                    AssignmentLog.error(
-                        "Custom user id \"$source\" was left out of custom_user_ids: it does not fit in " +
-                            "${EventValidation.MAX_STRING_LENGTH} characters with the other ids."
-                    )
+                if (sb.length + length > EventValidation.MAX_STRING_LENGTH) {
+                    omittedSources.add(source)
                     continue
                 }
-                sb.append(separator).append(pair)
+                if (sb.isNotEmpty()) {
+                    sb.append(',')
+                }
+                sb.append(pair)
             }
             return sb.toString()
         }
