@@ -397,9 +397,11 @@ internal class AssignmentEngine(
                     if (config != null) {
                         // A failed save must not stop the value from deciding this session, so a kill switch received
                         // before the group is needed still applies.
+                        var cached = true
                         try {
                             cacheConfig(valueOrNull)
                         } catch (e: Exception) {
+                            cached = false
                             AssignmentLog.error(
                                 "Saving the remote config failed; it is not cached for later sessions: $e"
                             )
@@ -411,7 +413,7 @@ internal class AssignmentEngine(
                                 "Remote config \"" + config.experimentId +
                                     "\" received before the group was needed; it applies to this session."
                             )
-                        } else {
+                        } else if (cached) {
                             AssignmentLog.info(
                                 "Cached remote config \"" + config.experimentId +
                                     "\"; the group is already decided, so it applies from the next session."

@@ -297,7 +297,7 @@ Run a debuggable build on a device or emulator. Every library log line starts wi
 | Ads shown | The placement in your ad logs starts with `metica|` or `baseline|` |
 | Client-managed group reported | `Client-managed group metica, experiment ""` (with `, provider user id not known yet` when you passed no provider id) |
 
-Debuggable builds also log one line per request with the host, the number of events and their names (never the URL query, the body or the API key). No build logs the generated user id, the provider user id, a game-supplied id or a request body; use an `EventLoggedListener` to see an event's fields.
+Debuggable builds also log one line per request with the host, the number of events and their names (never the URL query, the body or the API key). The library's own assignment and request log lines never contain the generated user id, the provider user id, a game-supplied id or a request body, in any build; use an `EventLoggedListener` to see an event's fields. Exception and transport error texts are logged as received and are not filtered.
 
 To test a fresh install: `adb shell pm clear <your.package.name>`. This also creates a new user id, so the device may land in the other group.
 
