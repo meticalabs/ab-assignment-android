@@ -10,7 +10,7 @@ package com.metica.abassignment
  *
  * @param jitter returns a factor in [0.5, 1.0] applied to each backoff delay.
  * @param consentStatus the consent label to put in consent_status at send time.
- * @param logRequests whether each request is logged (development builds).
+ * @param logRequests whether each request body is logged (development builds; release builds log no player ids).
  */
 internal class MeticaIngestEventSender(
     private val queue: EventQueue,
@@ -71,7 +71,12 @@ internal class MeticaIngestEventSender(
         val body = buildBody(batch, appId, platform, consentStatus())
         val currentPlatform = platform
         if (currentPlatform == null) {
-            AssignmentLog.info("Not sent on this platform: $body")
+            // Release builds log no player ids, so not the body either.
+            if (logRequests()) {
+                AssignmentLog.info("Not sent on this platform: $body")
+            } else {
+                AssignmentLog.info("Not sent on this platform: ${batch.size} event(s).")
+            }
             queue.remove(ids)
             trySend()
             return

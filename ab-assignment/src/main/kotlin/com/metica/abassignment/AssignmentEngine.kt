@@ -949,7 +949,7 @@ internal class AssignmentEngine(
         private const val REPORT_CUSTOM_ID = "ReportCustomId"
 
         /** Written in release-build log lines in place of a user id. */
-        const val HIDDEN_ID = "<hidden>"
+        const val HIDDEN_ID = "(hidden)"
 
         /**
          * source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. A pair that would make the

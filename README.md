@@ -297,7 +297,7 @@ Run a debuggable build on a device or emulator. Every library log line starts wi
 | Ads shown | The placement in your ad logs starts with `metica|` or `baseline|` |
 | Client-managed group reported | `Client-managed group metica, experiment "", provider user <your id or "not known yet">, user <ABAssignment.userId>` |
 
-Debuggable builds also log each request (`POST <url> <body>`, never the API key). Release builds write `<hidden>` in place of user ids in these log lines.
+Debuggable builds also log each request (`POST <url> <body>`, never the API key). Release builds log no player ids: the generated user id and the provider user id appear as `(hidden)`, and no request body is logged.
 
 To test a fresh install: `adb shell pm clear <your.package.name>`. This also creates a new user id, so the device may land in the other group.
 

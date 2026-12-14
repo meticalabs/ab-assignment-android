@@ -6,7 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** Android only: release builds keep user ids out of the log. */
+/** Release builds keep player ids out of the log. Unity: ClientIdTests.ReleaseLogsHideTheUserIdAndTheProviderUserId. */
 internal class LogPrivacyTest {
     private val infos = ArrayList<String>()
     private var previousHandler: ((LogLevel, String) -> Unit)? = null
@@ -26,10 +26,11 @@ internal class LogPrivacyTest {
         AssignmentLog.handler = previousHandler!!
     }
 
-    private fun engine(store: FakeStore, developmentBuild: Boolean): AssignmentEngine = AssignmentEngine(
-        store, FakeClock(AssignmentTestBase.START), FakeTransport(), "android", { "1.0.36" }, { 1.0 },
-        { developmentBuild }, {}
-    )
+    private fun engine(store: FakeStore, developmentBuild: Boolean, platform: String? = "android"): AssignmentEngine =
+        AssignmentEngine(
+            store, FakeClock(AssignmentTestBase.START), FakeTransport(), platform, { "1.0.36" }, { 1.0 },
+            { developmentBuild }, {}
+        )
 
     private fun storeWithUser(): FakeStore {
         val store = FakeStore()
@@ -46,6 +47,11 @@ internal class LogPrivacyTest {
         clientManaged.setAssignmentMode(AssignmentMode.CLIENT_MANAGED)
         clientManaged.reportClientAssignment(Group.METICA, PROVIDER_ID, null)
         clientManaged.reportClientAssignment(Group.METICA, PROVIDER_ID_LATER, null)
+
+        // No platform: events are logged and discarded instead of sent.
+        val discarding = engine(storeWithUser(), developmentBuild, null)
+        discarding.initialize(ABAssignmentOptions(AssignmentTestBase.APP_ID, AssignmentTestBase.API_KEY))
+        discarding.reportRemoteConfig(RemoteConfigStatus.FETCH_FAILED, null, "offline")
         return infos.joinToString("\n")
     }
 
@@ -57,9 +63,10 @@ internal class LogPrivacyTest {
         assertFalse(log, log.contains(PROVIDER_ID))
         assertFalse(log, log.contains(PROVIDER_ID_LATER))
         assertTrue(log, log.contains(", source \"remote_this_session\", bucket "))
-        assertTrue(log, log.contains(", user <hidden>"))
-        assertTrue(log, log.contains("provider user <hidden>, user <hidden>"))
-        assertTrue(log, log.contains("Provider user id <hidden> reported"))
+        assertTrue(log, log.contains(", user (hidden)"))
+        assertTrue(log, log.contains("provider user (hidden), user (hidden)"))
+        assertTrue(log, log.contains("Provider user id (hidden) reported"))
+        assertTrue(log, log.contains("Not sent on this platform: 1 event(s)."))
     }
 
     @Test
@@ -69,7 +76,8 @@ internal class LogPrivacyTest {
         assertTrue(log, log.contains(", user $USER_ID"))
         assertTrue(log, log.contains("provider user $PROVIDER_ID, user $USER_ID"))
         assertTrue(log, log.contains("Provider user id $PROVIDER_ID_LATER reported"))
-        assertFalse(log, log.contains("<hidden>"))
+        assertTrue(log, log.contains("Not sent on this platform: {\"events\":[{\"eventType\":\"upliftConfigFetch\""))
+        assertFalse(log, log.contains("(hidden)"))
     }
 
     private companion object {
