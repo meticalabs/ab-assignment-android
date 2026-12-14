@@ -33,11 +33,13 @@ Differences that come from the platform:
 - Error texts that name an exception type use the Java type name and an empty text when the exception has no message
   (for example in the `error` of an `unassigned_error` row).
 - Enum arguments cannot hold values outside the enum, so the Unity checks for such values have no equivalent.
+- A failed SharedPreferences write (`commit()` returns false) is logged as an error; the next write tries again and the
+  session keeps the values in memory. Unity's `PlayerPrefs.Save` reports no result.
 
-Differences from Unity 2.3.0 that the Unity package does not have yet:
+Fixes ported from ab-assignment-unity PR #9 (not released yet), with the same log texts:
 
-- Release (non-debuggable) builds write `(hidden)` in place of user ids in log lines.
-- A failed storage write is logged as an error; the next write tries again. The session keeps the values in memory.
+- Release (non-debuggable) builds log no player ids: the generated user id and the provider user id appear as
+  `(hidden)`, and no request body is logged.
 - A valid Firebase value decides the session even when caching it throws; the failure is logged as an error. Before,
   the exception left the value unused, so a kill switch received before the group was needed did not apply.
 - If reading the stored event queue throws at session start, the session does not write the queue, so the stored
