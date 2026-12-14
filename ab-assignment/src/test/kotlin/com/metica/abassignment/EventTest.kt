@@ -250,6 +250,32 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals(2, errors.size)
     }
 
+    // Not in Unity 2.3.0, which cuts the value at 200 characters, in the middle of an id.
+    @Test
+    fun `custom ids that do not fit are left out whole, never cut`() {
+        startSessionCached(configA())
+        ABAssignment.addCustomUserId("a_login", "x".repeat(150))
+        ABAssignment.addCustomUserId("b_device", "y".repeat(60))
+        ABAssignment.addCustomUserId("c_short", "z".repeat(10))
+
+        val expected = "a_login=" + "x".repeat(150) + ",c_short=" + "z".repeat(10)
+        assertEquals(expected, assignments()[3].payload["custom_user_ids"])
+        assertTrue(errors.any { it.contains("Custom user id \"b_device\" was left out") })
+        assertFalse(errors.any { it.contains("a_login") || it.contains("c_short") })
+        assertFalse(transport.allEvents().any { it.obj("customPayload").toString().contains("[truncated]") })
+    }
+
+    // Not in Unity 2.3.0.
+    @Test
+    fun `a custom id longer than the cap on its own is never sent`() {
+        startSessionCached(configA())
+        ABAssignment.addCustomUserId("login", "x".repeat(250))
+
+        assertEquals(2, assignments().size)
+        assertFalse(assignments()[1].payload.containsKey("custom_user_ids"))
+        assertTrue(errors.any { it.contains("Custom user id \"login\" was left out") })
+    }
+
     // ---- upliftConfigFetch ----
 
     // Unity: EventTests.SuccessfulFetchSendsReceivedWithLatency

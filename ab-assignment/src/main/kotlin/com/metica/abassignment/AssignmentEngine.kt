@@ -951,16 +951,27 @@ internal class AssignmentEngine(
         /** Written in release-build log lines in place of a user id. */
         const val HIDDEN_ID = "<hidden>"
 
-        /** source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. */
+        /**
+         * source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. A pair that would make the
+         * value longer than the 200-character string cap is left out whole, so the cap never cuts an id.
+         */
         fun encodeCustomIds(ids: Map<String, String>): String {
             val sources = ids.keys.sorted()
             val sb = StringBuilder()
             for (source in sources) {
+                val pair = DotNetText.escapeDataString(source) + "=" + DotNetText.escapeDataString(ids.getValue(source))
+                var separator = ""
                 if (sb.isNotEmpty()) {
-                    sb.append(',')
+                    separator = ","
                 }
-                sb.append(DotNetText.escapeDataString(source)).append('=')
-                    .append(DotNetText.escapeDataString(ids.getValue(source)))
+                if (sb.length + separator.length + pair.length > EventValidation.MAX_STRING_LENGTH) {
+                    AssignmentLog.error(
+                        "Custom user id \"$source\" was left out of custom_user_ids: it does not fit in " +
+                            "${EventValidation.MAX_STRING_LENGTH} characters with the other ids."
+                    )
+                    continue
+                }
+                sb.append(separator).append(pair)
             }
             return sb.toString()
         }
