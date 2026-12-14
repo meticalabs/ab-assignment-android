@@ -800,11 +800,11 @@ internal class AssignmentEngine(
         payload["activity_date_utc"] = date
         val omittedSources = ArrayList<String>()
         val customIds = encodeCustomIds(loadCustomIds(), omittedSources)
-        if (omittedSources.isNotEmpty()) {
+        // One line per source, with the same text as the Unity and iOS libraries.
+        for (source in omittedSources) {
             AssignmentLog.error(
-                "custom_user_ids is limited to " + EventValidation.MAX_STRING_LENGTH + " characters; the ids of " +
-                    omittedSources.joinToString(", ") + " were left out of " + ASSIGNMENT_EVENT +
-                    " instead of being cut."
+                "Custom user id \"" + source + "\" was left out of custom_user_ids: it does not fit in " +
+                    EventValidation.MAX_STRING_LENGTH + " characters with the other ids."
             )
         }
         if (customIds.isNotEmpty()) {

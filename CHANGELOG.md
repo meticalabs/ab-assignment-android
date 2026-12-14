@@ -45,5 +45,5 @@ Fixes ported from ab-assignment-unity PR #9 (head a215242, not released yet), wi
   the exception left the value unused, so a kill switch received before the group was needed did not apply.
 - If reading the stored event queue throws at session start, the session does not write the queue, so the stored
   events are kept for a later session. This session's events are still sent but not stored.
-- `custom_user_ids` never cuts an id: pairs that do not fit in 200 characters are left out whole and an error names
-  their sources. Before, the value was cut at 200 characters with `...[truncated]`, which could send a partial id.
+- `custom_user_ids` never cuts an id: pairs that do not fit in 200 characters are left out whole, with one error per
+  source. Before, the value was cut at 200 characters with `...[truncated]`, which could send a partial id.

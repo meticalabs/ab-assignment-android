@@ -258,7 +258,10 @@ internal class EventTest : AssignmentTestBase() {
         ABAssignment.addCustomUserId("player", "p-1")
         assertEquals("player=p-1", assignments()[2].payload["custom_user_ids"])
         assertTrue(
-            errors.any { it.contains("custom_user_ids is limited to 200 characters") && it.contains("the ids of long") }
+            errors.contains(
+                "[ABAssignment] Custom user id \"long\" was left out of custom_user_ids: " +
+                    "it does not fit in 200 characters with the other ids."
+            )
         )
     }
 
@@ -279,7 +282,46 @@ internal class EventTest : AssignmentTestBase() {
         val pairs = sent.split(",")
         assertTrue("every sent pair is a whole added pair", added.containsAll(pairs))
         assertEquals("sorted by source, the first ones that fit", added.subList(0, pairs.size), pairs)
-        assertTrue(errors.any { it.contains("source11") })
+        assertTrue(errors.any { it.contains("\"source11\"") })
+    }
+
+    // Unity: EventTests.CustomUserIdsLengthBoundary (the four test cases)
+    @Test
+    fun `custom user ids length boundary`() {
+        val cases = listOf(
+            Triple("x", 198, true), // exactly 200 characters is kept
+            Triple("x", 199, false), // 201 characters is left out
+            Triple("=", 66, true), // escaped characters count after escaping (200)
+            Triple("=", 67, false), // escaped characters count after escaping (203)
+        )
+        for ((character, count, kept) in cases) {
+            val omitted = ArrayList<String>()
+            val encoded = AssignmentEngine.encodeCustomIds(mapOf("a" to character.repeat(count)), omitted)
+            if (kept) {
+                assertEquals("$character x $count", 200, encoded.length)
+                assertTrue(omitted.isEmpty())
+            } else {
+                assertEquals("$character x $count", "", encoded)
+                assertEquals(listOf("a"), omitted)
+            }
+        }
+    }
+
+    // Unity: EventTests.CustomUserIdsCountTheSeparatorAndKeepLaterPairsThatFit
+    @Test
+    fun `custom user ids count the separator and keep later pairs that fit`() {
+        val omitted = ArrayList<String>()
+        var encoded = AssignmentEngine.encodeCustomIds(mapOf("a" to "x".repeat(98), "b" to "y".repeat(98)), omitted)
+        assertEquals("100 + 1 + 100 is 201", "a=" + "x".repeat(98), encoded)
+        assertEquals(listOf("b"), omitted)
+
+        omitted.clear()
+        encoded = AssignmentEngine.encodeCustomIds(
+            mapOf("a" to "x".repeat(150), "b" to "y".repeat(60), "c" to "z".repeat(45)), omitted
+        )
+        assertEquals("a=" + "x".repeat(150) + ",c=" + "z".repeat(45), encoded)
+        assertEquals(200, encoded.length)
+        assertEquals(listOf("b"), omitted)
     }
 
     // ---- upliftConfigFetch ----
