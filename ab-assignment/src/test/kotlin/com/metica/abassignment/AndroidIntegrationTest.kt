@@ -19,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
 import java.time.Duration
 import kotlin.concurrent.thread
 
@@ -85,6 +86,38 @@ internal class AndroidIntegrationTest {
         assertEquals(AssignmentResult.SOURCE_CACHED_REMOTE, next.configSource)
         assertFalse(next.isNewAssignment)
         assertNotEquals(decided.sessionId, next.sessionId)
+    }
+
+    @Test
+    fun `a failed storage write is logged, the session keeps working and the next save writes it`() {
+        val prefsDir = File(context.dataDir, "shared_prefs")
+        val prefsFile = File(prefsDir, SharedPreferencesStore.FILE_NAME + ".xml")
+        prefsDir.mkdirs()
+        val first = engine()
+        val userId: String
+        // A read-only directory stands in for a full or broken disk.
+        assertTrue(prefsDir.setWritable(false))
+        try {
+            userId = first.userIdOrNull!!
+            first.reportRemoteConfig(RemoteConfigStatus.SUCCESS, AssignmentTestBase.configA(enabled = false), null)
+            val decided = first.ensureAssigned()!!
+            assertEquals(userId, decided.userId)
+            assertEquals(AssignmentResult.SOURCE_REMOTE_THIS_SESSION, decided.configSource)
+            assertFalse("the kill switch applies in this session", decided.runMetica)
+            assertFalse(prefsFile.exists() && prefsFile.readText().contains(userId))
+        } finally {
+            prefsDir.setWritable(true)
+        }
+        assertTrue(errors.isNotEmpty())
+        assertTrue(errors.toString(), errors.all { it.contains("Could not write to storage") })
+
+        errors.clear()
+        first.setConsentStatus(ConsentStatus.GRANTED)
+        assertTrue(errors.isEmpty())
+        val onDisk = prefsFile.readText()
+        assertTrue("the next save writes the earlier values", onDisk.contains(userId))
+        assertTrue(onDisk.contains(AssignmentEngine.CONFIG_KEY))
+        assertTrue(onDisk.contains(EventQueue.STORE_KEY))
     }
 
     @Test

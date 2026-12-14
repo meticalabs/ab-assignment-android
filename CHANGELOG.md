@@ -37,3 +37,4 @@ Differences that come from the platform:
 Differences from Unity 2.3.0 that the Unity package does not have yet:
 
 - Release (non-debuggable) builds write `<hidden>` in place of user ids in log lines.
+- A failed storage write is logged as an error; the next write tries again. The session keeps the values in memory.

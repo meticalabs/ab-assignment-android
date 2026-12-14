@@ -449,6 +449,8 @@ SharedPreferences file `com.metica.abassignment`, with the Unity package's keys 
 
 Ids kept on the device: the generated user id and the `addCustomUserId` pairs stay until the app data is cleared. The event queue keeps each unsent event with the ids it carries (the user id, and `custom_id`, `provider_user_id` or `custom_user_ids`) across app restarts, until Metica accepts or rejects it or the queue drops it as the oldest of more than 100.
 
+If a write to storage fails, the library logs `Could not write to storage; ...` as an error and tries again with the next write. The session goes on with the values it holds in memory; a value that was never written is lost when the app restarts (a new user id, or the previous Firebase value).
+
 Moving a Unity game to this library: the Unity package keeps the same keys in Unity's PlayerPrefs, which on Android are a separate SharedPreferences file (`<package name>.v2.playerprefs`; to be verified for the Unity version in use). A future Unity wrapper can carry the user id over with `ABAssignment.seedUserId(context, id)` (restricted to the `com.metica` library group) before the session starts; it then has to remove this library's initializer entry from the merged manifest (as shown in [App start](#31-app-start)) so the session does not start first.
 
 ---

@@ -41,10 +41,16 @@ internal class SharedPreferencesStore(private val context: () -> Context?) : Key
         prefs().edit().remove(key).apply()
     }
 
-    // Synchronous on purpose: PlayerPrefs.Save writes to disk before it returns.
+    // Synchronous on purpose: PlayerPrefs.Save writes to disk before it returns. The commit writes every pending change,
+    // so a failed write is retried by the next save. Reads still see the values, so this session is not affected.
     @SuppressLint("ApplySharedPref")
     override fun save() {
-        prefs().edit().commit()
+        if (!prefs().edit().commit()) {
+            AssignmentLog.error(
+                "Could not write to storage; the user id, Firebase value and queued events of this session may be " +
+                    "lost at the next app start."
+            )
+        }
     }
 
     private fun prefs(): SharedPreferences {
