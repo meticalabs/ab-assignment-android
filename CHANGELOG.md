@@ -7,7 +7,7 @@ First version: a Kotlin port of AB Assignment for Unity, with behaviour parity w
 bodies), delivery, retries, host fallback, custom domain rules and storage keys. Checked against golden vectors
 generated from the Unity C# code (`spec/`).
 
-Every event carries the app version in the top-level `appVersion` field, as in Unity 2.3.0 (MET-18633). On Android
+Every event carries the app version in the top-level `appVersion` field, as in Unity 2.3.0. On Android
 it is `PackageInfo.versionName`, read once at session start, the value the Metica Android SDK sends.
 
 Differences that come from the platform:
