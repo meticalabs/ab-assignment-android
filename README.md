@@ -481,7 +481,14 @@ Build and test with JDK 17:
 
 The sample builds without Firebase configuration. To fetch a real value, put your `google-services.json` in `sample/` (it is git-ignored); the Google services plugin is applied only when that file exists.
 
-The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which run the same JSON files as the iOS port. See [AGENTS.md](AGENTS.md) for the rules on changing behaviour.
+The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which run the same JSON files as the iOS port.
+
+Rules for changes:
+
+- **Parity.** Behaviour must match [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity). To change behaviour, change the Unity package first (or agree the change for all platforms), regenerate the golden vectors from the Unity code ([`spec/GENERATING.md`](spec/GENERATING.md)), then change this port and its tests. Never edit a golden vector by hand to make a test pass.
+- The library has no runtime dependency on Firebase, AppLovin, the Metica SDK, OkHttp or Ktor.
+- Keep the Unity log texts, event names, payload fields and storage keys unchanged.
+- Official Kotlin style, 4-space indent, braces on every `if`/`else`. `./gradlew lint` must pass.
 
 ## License
 
