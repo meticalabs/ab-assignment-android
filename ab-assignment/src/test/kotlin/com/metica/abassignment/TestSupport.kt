@@ -39,8 +39,9 @@ internal class FakeStore : KeyValueStore {
         values.remove(key)
     }
 
-    override fun save() {
+    override fun save(): Boolean {
         checkThread()
+        return true
     }
 
     private fun checkThread() {

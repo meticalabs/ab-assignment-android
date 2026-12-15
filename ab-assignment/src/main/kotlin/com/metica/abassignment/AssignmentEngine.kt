@@ -397,9 +397,9 @@ internal class AssignmentEngine(
                     if (config != null) {
                         // A failed save must not stop the value from deciding this session, so a kill switch received
                         // before the group is needed still applies.
-                        var cached = true
+                        var cached: Boolean
                         try {
-                            cacheConfig(valueOrNull)
+                            cached = cacheConfig(valueOrNull)
                         } catch (e: Exception) {
                             cached = false
                             AssignmentLog.error(
@@ -697,12 +697,13 @@ internal class AssignmentEngine(
         return config.config
     }
 
-    private fun cacheConfig(json: String) {
+    /** Returns false if the store reported that the value was not saved. */
+    private fun cacheConfig(json: String): Boolean {
         val stored = LinkedHashMap<String, Any?>()
         stored["value"] = json
         stored["received_at_utc"] = UtcTime.formatDateTime(clock.utcNowMs)
         store.setString(CONFIG_KEY, Json.write(stored))
-        store.save()
+        return store.save()
     }
 
     /** Returns true if this is the first session of the device under the experiment. */

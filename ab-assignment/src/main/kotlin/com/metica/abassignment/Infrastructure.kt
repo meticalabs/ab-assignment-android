@@ -18,7 +18,9 @@ internal interface KeyValueStore {
     fun getString(key: String): String?
     fun setString(key: String, value: String)
     fun deleteKey(key: String)
-    fun save()
+
+    /** False when the values did not reach the disk; the store has logged the reason. */
+    fun save(): Boolean
 }
 
 /**
@@ -44,13 +46,15 @@ internal class SharedPreferencesStore(private val context: () -> Context?) : Key
     // Synchronous on purpose: PlayerPrefs.Save writes to disk before it returns. The commit writes every pending change,
     // so a failed write is retried by the next save. Reads still see the values, so this session is not affected.
     @SuppressLint("ApplySharedPref")
-    override fun save() {
-        if (!prefs().edit().commit()) {
+    override fun save(): Boolean {
+        val saved = prefs().edit().commit()
+        if (!saved) {
             AssignmentLog.error(
                 "Could not write to storage; the user id, Firebase value and queued events of this session may be " +
                     "lost at the next app start."
             )
         }
+        return saved
     }
 
     private fun prefs(): SharedPreferences {
