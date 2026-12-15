@@ -24,37 +24,48 @@ internal interface KeyValueStore {
 }
 
 /**
- * SharedPreferences file [FILE_NAME]. Writes are visible to reads at once and reach the disk asynchronously; [save]
- * waits until they are on disk, like PlayerPrefs.Save.
+ * SharedPreferences file [FILE_NAME]. Every change is written to disk by its own commit(), synchronously, as
+ * PlayerPrefs.Save writes before it returns; [save] reports whether the last change was written. An empty commit()
+ * after apply() cannot report that: on API 21 to 25 it returns true without writing when the file exists, even if the
+ * apply() write failed.
  */
 internal class SharedPreferencesStore(private val context: () -> Context?) : KeyValueStore {
     private var preferences: SharedPreferences? = null
+    private var lastChangeWritten = true
 
     override val isReady: Boolean
         get() = context() != null
 
     override fun getString(key: String): String? = prefs().getString(key, null)
 
-    override fun setString(key: String, value: String) {
-        prefs().edit().putString(key, value).apply()
-    }
-
-    override fun deleteKey(key: String) {
-        prefs().edit().remove(key).apply()
-    }
-
-    // Synchronous on purpose: PlayerPrefs.Save writes to disk before it returns. The commit writes every pending change,
-    // so a failed write is retried by the next save. Reads still see the values, so this session is not affected.
+    // A commit that changes nothing is left out: on API 21 to 25 it returns true without writing, which would hide an
+    // earlier failed write.
     @SuppressLint("ApplySharedPref")
+    override fun setString(key: String, value: String) {
+        if (prefs().getString(key, null) == value) {
+            return
+        }
+        lastChangeWritten = prefs().edit().putString(key, value).commit()
+    }
+
+    @SuppressLint("ApplySharedPref")
+    override fun deleteKey(key: String) {
+        if (!prefs().contains(key)) {
+            return
+        }
+        lastChangeWritten = prefs().edit().remove(key).commit()
+    }
+
+    // After a failed write the values stay in memory, so reads still see them and this session is not affected. A
+    // commit writes the whole file, so the next change also writes the values that failed.
     override fun save(): Boolean {
-        val saved = prefs().edit().commit()
-        if (!saved) {
+        if (!lastChangeWritten) {
             AssignmentLog.error(
                 "Could not write to storage; the user id, Firebase value and queued events of this session may be " +
                     "lost at the next app start."
             )
         }
-        return saved
+        return lastChangeWritten
     }
 
     private fun prefs(): SharedPreferences {

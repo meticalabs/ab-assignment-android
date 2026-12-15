@@ -93,11 +93,13 @@ internal class AndroidIntegrationTest {
         assertNotEquals(decided.sessionId, next.sessionId)
     }
 
+    // API 21 is the minSdk. Up to API 25 SharedPreferences skips a commit that changes nothing when the file exists.
     @Test
+    @Config(sdk = [21, 34])
     fun `a failed storage write is logged, the session keeps working and the next save writes it`() {
-        val prefsDir = File(context.dataDir, "shared_prefs")
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
         val prefsFile = File(prefsDir, SharedPreferencesStore.FILE_NAME + ".xml")
-        prefsDir.mkdirs()
+        assertTrue("the file exists before the failed write", prefsFile.exists())
         val first = engine()
         val userId: String
         // A read-only directory stands in for a full or broken disk.
@@ -126,6 +128,7 @@ internal class AndroidIntegrationTest {
     }
 
     @Test
+    @Config(sdk = [21, 34])
     fun `a failed shared preferences save after the group is decided is not logged as cached`() {
         val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
         val prefsFile = File(prefsDir, SharedPreferencesStore.FILE_NAME + ".xml")
@@ -147,6 +150,32 @@ internal class AndroidIntegrationTest {
         assertFalse("nothing was cached", infos.any { it.contains("Cached remote config") })
         assertEquals(onDisk, prefsFile.readText())
         assertEquals("the group stays fixed for the session", decided.runMetica, first.ensureAssigned()!!.runMetica)
+    }
+
+    @Test
+    @Config(sdk = [21, 34])
+    fun `a failed write is reported until a later change is written`() {
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+        val prefsFile = File(prefsDir, SharedPreferencesStore.FILE_NAME + ".xml")
+        val store = SharedPreferencesStore { context }
+        assertTrue(prefsDir.setWritable(false))
+        try {
+            store.setString("first", "1")
+            assertFalse(store.save())
+        } finally {
+            prefsDir.setWritable(true)
+        }
+        assertEquals("the value is readable in this session", "1", store.getString("first"))
+
+        store.setString("first", "1")
+        assertFalse("writing the same value again writes nothing", store.save())
+        assertFalse(prefsFile.readText().contains("first"))
+
+        store.setString("second", "2")
+        assertTrue(store.save())
+        val onDisk = prefsFile.readText()
+        assertTrue("the next change writes the earlier value", onDisk.contains("first"))
+        assertTrue(onDisk.contains("second"))
     }
 
     @Test
