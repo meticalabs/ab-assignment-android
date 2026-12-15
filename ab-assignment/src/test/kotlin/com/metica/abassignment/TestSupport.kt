@@ -242,6 +242,10 @@ internal abstract class AssignmentTestBase {
             return "{\"experiment_id\":\"$experimentId\",\"metica_percentage\":$percentage,\"enabled\":$enabledText}"
         }
 
+        fun rampConfig(experimentId: String, percentage: String, bucketingExperimentId: String): String =
+            "{\"experiment_id\":\"$experimentId\",\"metica_percentage\":$percentage,\"enabled\":true," +
+                "\"bucketing_experiment_id\":\"$bucketingExperimentId\"}"
+
         fun configA(enabled: Boolean = true): String = config(EXPERIMENT_A, "50", enabled)
 
         fun configB(enabled: Boolean = true): String = config(EXPERIMENT_B, "90", enabled)
@@ -251,6 +255,18 @@ internal abstract class AssignmentTestBase {
             for (i in 0 until 100000) {
                 val id = "user-$i"
                 if (Bucketing.groupFor(Bucketing.bucket(experimentId, id), percentageBasisPoints) == wanted) {
+                    return id
+                }
+            }
+            throw IllegalStateException("no user id found")
+        }
+
+        /** First id of the form user-N with these groups at 50 % and at 90 % under EXPERIMENT_A's buckets. */
+        fun findRampUserId(at50: Group, at90: Group): String {
+            for (i in 0 until 100000) {
+                val id = "user-$i"
+                val bucket = Bucketing.bucket(EXPERIMENT_A, id)
+                if (Bucketing.groupFor(bucket, 5000) == at50 && Bucketing.groupFor(bucket, 9000) == at90) {
                     return id
                 }
             }

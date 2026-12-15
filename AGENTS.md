@@ -2,7 +2,8 @@
 
 ## What this is
 
-A Kotlin port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) (2.3.0, commit 8c213cf).
+A Kotlin port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) (2.3.0 with
+`bucketing_experiment_id`, commit 02362ca).
 The iOS port ([ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios)) follows the same behaviour.
 
 ## Structure

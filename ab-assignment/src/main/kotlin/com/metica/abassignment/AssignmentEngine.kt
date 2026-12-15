@@ -354,7 +354,7 @@ internal class AssignmentEngine(
         }
         this.providerUserId = providerUserId
         val reported = AssignmentResult(
-            group, group == Group.METICA, true, experiment, 0, -1, userId, sessionId,
+            group, group == Group.METICA, true, experiment, "", 0, -1, userId, sessionId,
             AssignmentResult.SOURCE_CLIENT_MANAGED, false, null
         )
         current = reported
@@ -608,7 +608,7 @@ internal class AssignmentEngine(
             )
         }
 
-        val bucket = Bucketing.bucket(config.experimentId, userId)
+        val bucket = Bucketing.bucket(config.bucketingExperimentId, userId)
         val group = Bucketing.groupFor(bucket, config.meticaPercentageBasisPoints)
         val runMetica: Boolean
         if (config.enabled) {
@@ -619,8 +619,8 @@ internal class AssignmentEngine(
         }
         val isNew = recordEnrollment(config.experimentId)
         return AssignmentResult(
-            group, runMetica, config.enabled, config.experimentId, config.meticaPercentageBasisPoints, bucket,
-            userId, sessionId, source, isNew, null
+            group, runMetica, config.enabled, config.experimentId, config.bucketingExperimentId,
+            config.meticaPercentageBasisPoints, bucket, userId, sessionId, source, isNew, null
         )
     }
 
@@ -783,6 +783,8 @@ internal class AssignmentEngine(
             payload["assignment_user_id"] = r.userId
         } else if (r.group != Group.UNASSIGNED) {
             payload["metica_percentage"] = percentageValue(r.meticaPercentageBasisPoints)
+            payload["bucketing_experiment_id"] = r.bucketingExperimentId
+            payload["bucket"] = r.bucket.toLong()
         }
         // remote_this_session / cached_remote when assigned; unassigned_waiting / unassigned_error when not;
         // client_managed when the game reported the group.

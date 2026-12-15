@@ -1,5 +1,5 @@
 {
-  "source": "ab-assignment-unity 8c213cf (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "source": "ab-assignment-unity 02362ca (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
   "generated_by": "vectorgen (see spec/GENERATING.md)",
   "description": "Json.cs: parse (TryParse -> Write of the parsed value, or the exact error), double and string formatting by Json.Write (persisted values) and by Json.NET (request bodies), and JsonNumber.ToLongOrDouble.",
   "parse": [

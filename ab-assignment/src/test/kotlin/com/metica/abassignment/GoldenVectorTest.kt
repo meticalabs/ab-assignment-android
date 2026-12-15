@@ -49,6 +49,7 @@ internal class GoldenVectorTest {
             if (c["valid"] == true) {
                 assertNotNull("$value: ${result.error}", config)
                 assertEquals(value, c.str("experiment_id"), config!!.experimentId)
+                assertEquals(value, c.str("bucketing_experiment_id"), config.bucketingExperimentId)
                 assertEquals(value, c.int("metica_percentage_bp"), config.meticaPercentageBasisPoints)
                 assertEquals(value, c["enabled"], config.enabled)
                 assertTrue(ABAssignment.isValidConfig(value).isValid)

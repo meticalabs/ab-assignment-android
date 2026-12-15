@@ -254,6 +254,49 @@ internal class AssignmentTest : AssignmentTestBase() {
         assertEquals(false, assignments()[1].payload["metica_route"])
     }
 
+    // Unity: AssignmentTests.RampKeepsTheBucketAndMovesOnlyBaselineBelowTheNewShare
+    @Test
+    fun `ramp keeps the bucket and moves only baseline below the new share`() {
+        val cases = listOf(
+            Group.METICA to Group.METICA,
+            Group.BASELINE to Group.METICA,
+            Group.BASELINE to Group.BASELINE,
+        )
+        for ((before, after) in cases) {
+            tearDownBase()
+            setUpBase()
+            val user = findRampUserId(before, after)
+            setUserId(user)
+            val a = startSession(configA())
+            ABAssignment.reportRemoteConfig(
+                RemoteConfigStatus.SUCCESS, rampConfig(EXPERIMENT_B, "90", EXPERIMENT_A), null
+            )
+            val b = startSession()
+
+            assertEquals("$before to $after", before, a.group)
+            assertEquals("$before to $after", after, b.group)
+            assertEquals(EXPERIMENT_B, b.experimentId)
+            assertEquals(9000, b.meticaPercentageBasisPoints)
+            assertEquals(a.bucket, b.bucket)
+            assertTrue(b.isNewAssignment)
+            assertEquals(EXPERIMENT_B, assignments()[1].payload["experiment_id"])
+            assertEquals("cached_remote", assignments()[1].payload["config_source"])
+            assertEquals(EXPERIMENT_A, assignments()[1].payload["bucketing_experiment_id"])
+            assertEquals(Bucketing.bucket(EXPERIMENT_A, user).toLong(), assignments()[1].payload["bucket"])
+        }
+    }
+
+    // Unity: AssignmentTests.RampNeverMovesAMeticaDeviceToBaseline
+    @Test
+    fun `ramp never moves a metica device to baseline`() {
+        for (i in 0 until 10000) {
+            val bucket = Bucketing.bucket(EXPERIMENT_A, "user-$i")
+            if (Bucketing.groupFor(bucket, 5000) == Group.METICA) {
+                assertEquals(Group.METICA, Bucketing.groupFor(bucket, 9000))
+            }
+        }
+    }
+
     // Unity: AssignmentTests.AToBToARestoresTheOriginalGroup
     @Test
     fun `A to B to A restores the original group`() {

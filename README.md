@@ -9,7 +9,7 @@ You set the split in one Firebase Remote Config parameter. The library decides t
 
 The library has no dependency on Firebase, AppLovin MAX or the Metica SDK. Your app keeps calling those itself; the library only tells it which route to take.
 
-This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0. It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
+This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0 with `bucketing_experiment_id` (commit 02362ca). It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
 
 ## Contents
 
@@ -69,6 +69,7 @@ This is the same parameter as in the Unity package, so a game on both engines us
 | `experiment_id` | `<studio>_<game>-<YYYYMMDD>-<percentage>`. Lower case `a-z`, `0-9`, `_` and `.` only, no `-` inside the names. The date is the day you publish; it is only a label. |
 | `metica_percentage` | Share of players in the Metica group, 0 to 100, at most two decimals. It must equal the last part of `experiment_id` (`...-50` goes with `50`). |
 | `enabled` | `true`. Set it to `false` to stop Metica ads (see [kill switch](#5-kill-switch-and-later-changes)). |
+| `bucketing_experiment_id` | Optional; leave it out for a new test. Only for a percentage change that keeps players in their group (see [later changes](#5-kill-switch-and-later-changes)): the id of the earlier experiment whose buckets this one keeps. Same format as `experiment_id`; its last part is not compared with `metica_percentage`. |
 
 A value that breaks a rule is ignored by every device, which keeps its last valid value.
 
@@ -311,7 +312,8 @@ To force a route while testing (debuggable builds only), call `ABAssignment.setD
 |---|---|
 | Stop Metica ads for everyone | Publish the same value with `"enabled": false`, or `node ab_assignment.mjs disable --project <id>` |
 | Turn Metica ads back on | Publish the same value with `"enabled": true`, or `node ab_assignment.mjs enable --project <id>` |
-| Change the percentage | Publish a new `experiment_id` with today's date and the new percentage (with the tool: `set ... --new-experiment`). All players are split again. |
+| Change the percentage and split all players again | Publish a new `experiment_id` with today's date and the new percentage (with the tool: `set ... --new-experiment`). |
+| Change the percentage and keep players in their group | Publish a new `experiment_id` with today's date and the new percentage, plus `"bucketing_experiment_id"` set to the published value's `bucketing_experiment_id`, or to the published `experiment_id` if the value has none (first change) (with the tool: `set ... --ramp`). A higher percentage only moves Baseline players to Metica. Players on a build whose library ignores the field (Unity 2.3.0 and earlier) are split again. |
 
 - With `enabled: false` every device runs your own ad code. Groups and labels stay the same, so the data stays comparable.
 - A new value applies on the device's next launch (or in the current session, if it arrives before ads start). Expect a few days until all active players have it.
@@ -419,13 +421,14 @@ Java callers get overloads for the optional parameters (`@JvmOverloads`).
 
 ### Groups, bucketing and the decision
 
-- `bucket = uint64_be(SHA256(UTF8(experiment_id + ":" + user_id))[0..8]) % 10000`; `group = bucket < metica_percentage × 100 ? METICA : BASELINE`. The salt is the full `experiment_id`, so the group is a pure function of `(user_id, experiment_id)`, the same on Unity, Android and iOS.
+- `bucket = uint64_be(SHA256(UTF8(bucketing_experiment_id + ":" + user_id))[0..8]) % 10000`; `group = bucket < metica_percentage × 100 ? METICA : BASELINE`. The salt is `bucketing_experiment_id`, which is the full `experiment_id` unless the value sets another one, so the group is a pure function of `(user_id, bucketing_experiment_id, metica_percentage)`, the same on Unity, Android and iOS.
+- **Percentage change that keeps the buckets (ramp):** a new `experiment_id` whose `bucketing_experiment_id` is the published value's `bucketing_experiment_id`, or the published `experiment_id` on the first ramp, gives every device the bucket it already has. A higher percentage then moves only Baseline devices with a bucket between the old and the new share to Metica; no Metica device moves to Baseline. A lower percentage moves only Metica devices between the two shares to Baseline. Without `bucketing_experiment_id` a new `experiment_id` is an independent draw for every device.
 - The group is decided on first need from a valid Firebase value received earlier in this session (`remote_this_session`), otherwise the value cached from an earlier session (`cached_remote`). With neither, the session is unassigned (`unassigned_waiting`); `unassigned_error` means deciding failed (for example storage). After that it never changes during the session.
 - `runMetica` = `group == METICA && enabled`. The kill switch changes the route only, never the group or the label.
 
 ### Events
 
-The four events `upliftAssignment`, `upliftConfigFetch`, `upliftAdsInit` and `upliftCustomIdMapping`, their fields, when they are sent and every rule about them are exactly those of the Unity package; see its [events reference](https://github.com/meticalabs/ab-assignment-unity/blob/main/Packages/com.abassignment.unity/README.md#events). The payloads are byte-identical; [`spec/golden-vectors/scenarios.json`](spec/golden-vectors/scenarios.json) has full examples.
+The four events `upliftAssignment`, `upliftConfigFetch`, `upliftAdsInit` and `upliftCustomIdMapping`, their fields, when they are sent and every rule about them are exactly those of the Unity package; see its [events reference](https://github.com/meticalabs/ab-assignment-unity/blob/main/Packages/com.abassignment.unity/README.md#events). The payloads are byte-identical; [`spec/golden-vectors/scenarios.json`](spec/golden-vectors/scenarios.json) has full examples. `upliftAssignment` carries `bucketing_experiment_id` (the id that salts the bucket: the value's `bucketing_experiment_id`, else `experiment_id`) and `bucket` (long, 0 to 9999) after `metica_percentage`; like `metica_percentage`, not when unassigned or client-managed.
 
 Delivery: `POST https://api-global-gateway.prod-eu.metica.com/ingest/v1/events?appId=<appId>&userId=<userId>&platform=android` with `Content-Type: application/json` and `X-API-KEY`, a body `{"events":[...]}` of at most 10 events, each with only `eventType`, `eventId`, `appId`, `eventTime` (epoch ms), `userId`, `platform`, `appVersion` and `customPayload` (with `consent_status` at send time). `appVersion` is the app's `versionName` (`PackageInfo.versionName`), read once at session start and stored with each queued event, so an event keeps the version of the build that logged it; it is left out when `versionName` is missing or empty, and cut at 200 characters like a payload string. The Metica SDK sends the same field on its own events; it fills the `appversion` column of the `uplift_assignment`, `uplift_config_fetch` and `uplift_ads_init` tables, so those events can be split by build. `EventLogged` listeners do not get it. One request at a time; 2xx or a 4xx other than 408/429 removes the batch; anything else retries after `2^n` seconds with 50–100 % jitter, at most 5 minutes. After two sends in a row without an HTTP answer, or one timeout (20 s), requests move to `https://relay.prod-eu.metica.com`; a 5xx from the relay counts as no answer. The queue (at most 100 events, oldest dropped first) is persisted and sent again after a restart with the same `eventId`s, and sent at once when the app goes to the background.
 

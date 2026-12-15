@@ -188,6 +188,8 @@ internal class ClientIdTest : AssignmentTestBase() {
         assertEquals(userId, e.payload["assignment_user_id"])
         assertEquals("2026-10-16", e.payload["activity_date_utc"])
         assertFalse(e.payload.containsKey("metica_percentage"))
+        assertFalse(e.payload.containsKey("bucketing_experiment_id"))
+        assertFalse(e.payload.containsKey("bucket"))
         assertFalse(e.payload.containsKey("error"))
 
         val sent = sentNamed("upliftAssignment")[0]

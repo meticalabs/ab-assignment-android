@@ -11,6 +11,11 @@ internal class ExperimentIdParseResult(val percentageBasisPoints: Int, val error
  */
 internal class AssignmentConfig private constructor(
     val experimentId: String,
+    /**
+     * The experiment id that salts the bucket. It is [experimentId] unless the config names an earlier experiment to
+     * keep its buckets across a percentage change.
+     */
+    val bucketingExperimentId: String,
     val meticaPercentageBasisPoints: Int,
     val enabled: Boolean,
 ) {
@@ -18,6 +23,7 @@ internal class AssignmentConfig private constructor(
         const val EXPERIMENT_ID_FIELD = "experiment_id"
         const val METICA_PERCENTAGE_FIELD = "metica_percentage"
         const val ENABLED_FIELD = "enabled"
+        const val BUCKETING_EXPERIMENT_ID_FIELD = "bucketing_experiment_id"
 
         // <game-applovin-id>-<YYYYMMDD>-<canonical percentage>. \z, not $, so a trailing newline is rejected.
         private val EXPERIMENT_ID_PATTERN = Regex(
@@ -72,7 +78,22 @@ internal class AssignmentConfig private constructor(
                         "$METICA_PERCENTAGE_FIELD ${percentageNumber.raw}"
                 )
             }
-            return ConfigParseResult(AssignmentConfig(experimentId, percentage.percentageBasisPoints, enabled), null)
+
+            var bucketingExperimentId = experimentId
+            if (fields.containsKey(BUCKETING_EXPERIMENT_ID_FIELD)) {
+                val bucketingId = fields[BUCKETING_EXPERIMENT_ID_FIELD] as? String
+                    ?: return ConfigParseResult(null, "$BUCKETING_EXPERIMENT_ID_FIELD is not a string")
+                val bucketing = tryParseExperimentId(bucketingId)
+                if (bucketing.error != null) {
+                    return ConfigParseResult(null, "$BUCKETING_EXPERIMENT_ID_FIELD is invalid: " + bucketing.error)
+                }
+                bucketingExperimentId = bucketingId
+            }
+
+            return ConfigParseResult(
+                AssignmentConfig(experimentId, bucketingExperimentId, percentage.percentageBasisPoints, enabled),
+                null
+            )
         }
 
         /**

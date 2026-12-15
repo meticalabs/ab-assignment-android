@@ -34,7 +34,9 @@ internal class EventTest : AssignmentTestBase() {
         assertFalse(e.payload.containsKey("custom_user_ids"))
         assertFalse(e.payload.containsKey("error"))
         assertFalse("the SDK adds the user id", e.payload.containsKey("user_id"))
-        assertFalse(e.payload.containsKey("bucket"))
+        assertEquals("experiment_id when the value has none", EXPERIMENT_A, e.payload["bucketing_experiment_id"])
+        assertTrue(e.payload["bucket"] is Long)
+        assertEquals(Bucketing.bucket(EXPERIMENT_A, user).toLong(), e.payload["bucket"])
     }
 
     // Unity: EventTests.TheEventIsSentWhenTheGroupIsDecidedNotAtStartup
@@ -64,6 +66,8 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals("unassigned_waiting", waiting.payload["config_source"])
         assertFalse((waiting.payload["error"] as String?).isNullOrEmpty())
         assertFalse(waiting.payload.containsKey("metica_percentage"))
+        assertFalse(waiting.payload.containsKey("bucketing_experiment_id"))
+        assertFalse(waiting.payload.containsKey("bucket"))
         // Next session the value arrives before the group is needed: assigned from it.
         startSession(configA())
         assertAssignedFrom(assignments()[1], "remote_this_session")
@@ -84,6 +88,7 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals("unassigned", failed.payload["group"])
         assertEquals("unassigned_error", failed.payload["config_source"])
         assertFalse((failed.payload["error"] as String?).isNullOrEmpty())
+        assertFalse(failed.payload.containsKey("bucket"))
     }
 
     private fun assertAssignedFrom(e: SentEvent, configSource: String) {

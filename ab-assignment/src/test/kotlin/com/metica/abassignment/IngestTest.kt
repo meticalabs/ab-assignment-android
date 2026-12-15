@@ -86,6 +86,7 @@ internal class IngestTest : AssignmentTestBase() {
         assertEquals("the id the game gives the Metica SDK", ABAssignment.userId, e.str("userId"))
         assertEquals("metica", e.obj("customPayload").str("group"))
         assertTrue("a float", (e.obj("customPayload")["metica_percentage"] as JsonNumber).toLongOrDouble() is Double)
+        assertTrue("an integer", (e.obj("customPayload")["bucket"] as JsonNumber).toLongOrDouble() is Long)
         assertEquals("unknown", e.obj("customPayload").str("consent_status"))
     }
 

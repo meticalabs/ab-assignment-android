@@ -86,10 +86,40 @@ class ConfigTest {
         assertFalse(result.config!!.enabled)
     }
 
+    // Unity: ConfigTests.BucketingExperimentIdDefaultsToTheExperimentId
+    @Test
+    fun `bucketing experiment id defaults to the experiment id`() {
+        val result = AssignmentConfig.tryParse(config(GAME + "50", "50"))
+        assertNotNull(result.error, result.config)
+        assertEquals(GAME + "50", result.config!!.bucketingExperimentId)
+    }
+
+    // Unity: ConfigTests.AcceptsBucketingExperimentIdOfAnEarlierExperiment
+    @Test
+    fun `accepts bucketing experiment id of an earlier experiment`() {
+        val json = "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true," +
+            "\"bucketing_experiment_id\":\"" + GAME + "50\"}"
+        val result = AssignmentConfig.tryParse(json)
+        val parsed = result.config
+        assertNotNull(result.error, parsed)
+        assertEquals("studio_mygame-20261020-90", parsed!!.experimentId)
+        assertEquals(GAME + "50", parsed.bucketingExperimentId)
+        assertEquals(9000, parsed.meticaPercentageBasisPoints)
+    }
+
     // Unity: ConfigTests.RejectsInvalidValues
     @Test
     fun `rejects invalid values`() {
         val cases = listOf(
+            "bucketing_experiment_id wrong type" to "{\"experiment_id\":\"" + GAME +
+                "90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":50}",
+            "bucketing_experiment_id null" to "{\"experiment_id\":\"" + GAME +
+                "90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":null}",
+            "bucketing_experiment_id empty" to "{\"experiment_id\":\"" + GAME +
+                "90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"\"}",
+            "bucketing_experiment_id without percentage segment" to "{\"experiment_id\":\"" + GAME +
+                "90\",\"metica_percentage\":90,\"enabled\":true," +
+                "\"bucketing_experiment_id\":\"studio_mygame-20261016\"}",
             "Missing experiment_id" to "{\"metica_percentage\":50,\"enabled\":true}",
             "Missing metica_percentage" to "{\"experiment_id\":\"" + GAME + "50\",\"enabled\":true}",
             "Missing enabled" to "{\"experiment_id\":\"" + GAME + "50\",\"metica_percentage\":50}",
