@@ -11,6 +11,8 @@ The library has no dependency on Firebase, AppLovin MAX or the Metica SDK. Your 
 
 This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0. It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
 
+AB Assignment is built and maintained by Metica. Metica's documentation: [AB Assignment library](https://docs.metica.com/api/ab-assignment-library).
+
 ## Contents
 
 1. [Install](#1-install)
@@ -30,25 +32,33 @@ Requirements: Android 5.0 (API 21) or later, Kotlin or Java. Your app needs Fire
 
 ## 1. Install
 
-The library is not on Maven Central yet. Use it from source in one of these ways. Coordinates: `com.metica:ab-assignment:0.1.0`.
-
-**Gradle composite build (recommended).** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts`:
+The library is published through [JitPack](https://jitpack.io/#meticalabs/ab-assignment-android). Add the JitPack repository in your `settings.gradle.kts`:
 
 ```kotlin
-includeBuild("../ab-assignment-android")
-```
-
-Then depend on it as if it were published; Gradle builds it from source:
-
-```kotlin
-dependencies {
-    implementation("com.metica:ab-assignment:0.1.0")
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
 }
 ```
 
-**JitPack.** Add `maven("https://jitpack.io")` to your repositories and depend on `com.github.meticalabs:ab-assignment-android:<tag or commit>`. The repository is private, so JitPack needs an access token for it (see JitPack's documentation for private repositories).
+Then add the dependency to your app module:
 
-**Maven local.** `./gradlew :ab-assignment:publishToMavenLocal` in this repository, then `mavenLocal()` in your repositories and the coordinates above.
+```kotlin
+dependencies {
+    implementation("com.github.meticalabs:ab-assignment-android:0.1.0")
+}
+```
+
+`0.1.0` is a release tag of this repository and pins the version. To update later, change the tag.
+
+Other ways, all from source. They use the library's own coordinates, `com.metica:ab-assignment:0.1.0`:
+
+**Maven local.** Run `./gradlew :ab-assignment:publishToMavenLocal` in a checkout of this repository, then add `mavenLocal()` to your repositories and depend on `com.metica:ab-assignment:0.1.0`.
+
+**Gradle composite build.** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts` with `includeBuild("../ab-assignment-android")`. Then depend on `com.metica:ab-assignment:0.1.0` as if it were published; Gradle builds it from source.
 
 **Module copy.** Copying `ab-assignment/` into your project also works, but its build file reads versions from this repository's `gradle/libs.versions.toml`; add those entries to your own catalog. The composite build avoids that.
 
