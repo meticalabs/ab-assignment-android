@@ -18,9 +18,10 @@ Differences that come from the platform:
 - The session starts at process start through an androidx.startup initializer (Unity: before the first scene loads).
   Without it, it starts on the first call; calls made before the library has a `Context` are logged and ignored.
 - A session lasts as long as the process. A process started in the background (a push, a job) starts a session too;
-  it does not tick until the app comes to the foreground, but if it does later, the 10 s fetch timer counts from
-  process start. A cached process reused for the next launch continues the same session. A Unity player starts its
-  session only when the player starts.
+  it does not tick until the app comes to the foreground, and the 10 s fetch timer starts when the app first comes to
+  the foreground, so a player who opens the app later does not get an immediate fetch timeout. A cached process
+  reused for the next launch continues the same session. A Unity player starts its session only when the player
+  starts.
 - androidx.startup's `InitializationProvider` must stay in the merged manifest (`ProcessLifecycleOwner` needs it); only
   the library's initializer entry may be removed.
 - `ABAssignment.current` and `ABAssignment.userId` are nullable: they are null where Unity returns null (first read off

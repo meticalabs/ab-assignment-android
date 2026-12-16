@@ -43,7 +43,10 @@ internal class AssignmentEngine(
 
     // Read once at session start; null when unknown.
     private var appVersion: String? = null
+
+    // Start of the 10 s fetch window: session start, then again at the first foreground.
     private var initMs = 0L
+    private var foregroundSeen = false
 
     // A valid Firebase value received in this session before the group was decided.
     private var remoteThisSession: AssignmentConfig? = null
@@ -540,6 +543,12 @@ internal class AssignmentEngine(
     fun onApplicationResumed() {
         if (!sessionStarted || !checkMainThread("OnApplicationResumed")) {
             return
+        }
+        if (!foregroundSeen) {
+            foregroundSeen = true
+            // A process started in the background (a push, a job) starts the session but not the fetch window, so the
+            // game gets the full 10 s once it is opened. Unity starts its session only in a foreground player.
+            initMs = clock.elapsedMilliseconds
         }
         if (current != null) {
             checkDayChange()

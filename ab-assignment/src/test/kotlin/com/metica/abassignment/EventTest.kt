@@ -389,6 +389,42 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals("a late valid value is still cached", EXPERIMENT_B, startSession().experimentId)
     }
 
+    // Android only: a process started in the background (a push, a job) starts the session at process start, but the
+    // fetch window starts when the app first comes to the foreground, as a Unity player starts in the foreground.
+    @Test
+    fun `fetch window starts at the first foreground`() {
+        newProcess()
+        clock.advance(60_000)
+        ABAssignment.onApplicationResumed()
+        ABAssignment.tick()
+        assertEquals("no timeout when the app is opened", 0, configFetches().size)
+        clock.advance(1_000)
+        ABAssignment.reportRemoteConfig(RemoteConfigStatus.SUCCESS, configA(), null)
+        assertEquals(1, configFetches().size)
+        assertEquals("success", configFetches()[0].payload["fetch_status"])
+        assertEquals("latency from the first foreground", 1_000L, configFetches()[0].payload["fetch_latency_ms"])
+        assertEquals(AssignmentResult.SOURCE_REMOTE_THIS_SESSION, ABAssignment.current!!.configSource)
+    }
+
+    // Android only: the timeout counts from the first foreground, and a later resume does not start it again.
+    @Test
+    fun `timeout counts from the first foreground`() {
+        newProcess()
+        clock.advance(60_000)
+        ABAssignment.onApplicationResumed()
+        clock.advance(5_000)
+        ABAssignment.onApplicationPaused()
+        ABAssignment.onApplicationResumed()
+        clock.advance(4_999)
+        ABAssignment.tick()
+        assertEquals(0, configFetches().size)
+        clock.advance(1)
+        ABAssignment.tick()
+        assertEquals(1, configFetches().size)
+        assertEquals("timeout", configFetches()[0].payload["fetch_status"])
+        assertEquals(10_000L, configFetches()[0].payload["fetch_latency_ms"])
+    }
+
     // Unity: EventTests.SecondFetchResultWithoutTimeoutSendsNoSecondEvent
     @Test
     fun `second fetch result without timeout sends no second event`() {
