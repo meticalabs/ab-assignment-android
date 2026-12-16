@@ -233,8 +233,9 @@ public object ABAssignment {
     }
 
     /**
-     * Debuggable builds only: forces the route (not the group or label) from the next session. Null clears it. Ignored
-     * in release builds.
+     * Debuggable builds only: forces the route (not the group or label) the next time the group is decided: from the
+     * next launch, or in this session if the group is not decided yet. Null clears it, with the same timing. Ignored in
+     * release builds.
      */
     @JvmStatic
     public fun setDebugOverride(group: Group?) {
@@ -290,7 +291,7 @@ public object ABAssignment {
 
     /**
      * Called by [ABAssignmentInitializer] at process start, on the main thread: starts the session, so the user id
-     * exists before any game code starts an SDK and the fetch timer runs from app start. The group is not decided here.
+     * exists before any game code starts an SDK. The group is not decided here.
      */
     internal fun onProcessStart(context: Context) {
         attachContext(context)

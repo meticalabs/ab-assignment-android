@@ -1,20 +1,25 @@
-# Shared golden vectors
+# Golden vectors
 
-Test vectors for every port of AB Assignment (Android, iOS). The expected values come from the Unity package's C#
-code (ab-assignment-unity 8c213cf, the 2.3.0 runtime), not from any port; see [GENERATING.md](GENERATING.md). A port
-is correct when it reproduces every file. The Android tests that read them are
+Test vectors for the Android port of AB Assignment. The expected values come from the Unity package's C#
+code (ab-assignment-unity 816b846, PR #10: the 2.4.0 runtime) run on the Mono of the Unity editor by
+[`generate.sh`](generate.sh), not from any port; see [GENERATING.md](GENERATING.md). The port is correct when it
+reproduces every file. The Android tests that read them are
 `ab-assignment/src/test/kotlin/com/metica/abassignment/GoldenVectorTest.kt` and `ScenarioRunner.kt`.
+
+The iOS port does not read these files: it replays its own fixture, recorded in the Unity editor (ab-assignment-ios
+`ParityFixture/`). A byte-identical copy of that fixture is [`ios-parity-fixture.json`](ios-parity-fixture.json), and
+Android replays it too (`IosParityFixtureTest.kt`). Both come from the same Unity commit.
 
 All files are UTF-8 JSON with non-ASCII characters written as `\uXXXX` escapes, so strings with lone surrogates
 survive. Each file has `source` and `generated_by` fields, a `description`, and one or more arrays of cases.
 
 | File | Cases | What it covers |
 |---|---|---|
-| `bucketing.json` | `cases` | `bucket` and `group` for `experiment_id`, `user_id`, `metica_percentage_bp`: the published vectors, unicode, empty and control-character ids, a lone surrogate (UTF-8 encoded as `EF BF BD`) and the split boundaries |
-| `config.json` | `cases` | a `metica_assignment` value (or null) and either `valid: true` with `experiment_id`, `metica_percentage_bp`, `enabled`, or `valid: false` with the exact `error` string. Includes the decimal rounding of `System.Decimal` for numbers with more than 28 digits |
+| `bucketing.json` | `cases` | `bucket` and `group` for `experiment_id` (the salt, which is `bucketing_experiment_id` when a value sets one), `user_id`, `metica_percentage_bp`: the published vectors, unicode, empty and control-character ids, a lone surrogate (UTF-8 encoded as `EF BF BD`) and the split boundaries |
+| `config.json` | `cases` | a `metica_assignment` value (or null) and either `valid: true` with `experiment_id`, `bucketing_experiment_id` (`experiment_id` when the value has none), `metica_percentage_bp`, `enabled`, or `valid: false` with the exact `error` string. Includes `bucketing_experiment_id` values of the wrong type or format, and the order of the checks. Includes the decimal rounding of `System.Decimal` for numbers with more than 28 digits |
 | `custom-domain.json` | `cases`, `resolve` | custom domain input and the normalised `base_url` or the exact `error` message; `resolve` adds null and blank input (production) |
 | `event-validation.json` | `validate`, `cap` | event name and payload checks and the 200-character cap. Payload entries are `[key, type, value]` with type `s` string, `b` bool, `i` int, `l` long, `d` double (value as text: `1.5`, `NaN`, `Infinity`), `n` null, `o` empty object, `a` empty array. When a value has an unsupported type, the error names the platform's own type (.NET `Dictionary\`2`); compare only the text before ` has unsupported type ` |
-| `json.json` | `parse`, `doubles`, `strings`, `numbers` | the library's own JSON reader and writer (`Json.cs`), which formats stored values: parse results (`write` is the value written back) or exact errors; double and string formatting by the stored-value writer (`json_write`) and by the request body writer, Json.NET (`newtonsoft`); how a stored number reads back (`long` or `double`) |
+| `json.json` | `parse`, `doubles`, `strings`, `numbers` | the library's own JSON reader and writer (`Json.cs`), which formats stored values: parse results (`write` is the value written back) or exact errors; double and string formatting by the stored-value writer (`json_write`) and by the request body writer, Json.NET (`newtonsoft`); how a stored number reads back (`long`, `double`, or `out_of_range` when it is outside the double range and reads as null) |
 | `payloads.json` | `bodies`, `encode`, `custom_user_ids`, `backoff`, `permanent_failure` | byte-exact request bodies for given events (an event's `app_version` null leaves `appVersion` out); query value encoding; the `custom_user_ids` field; retry delays; which HTTP statuses drop a batch |
 | `scenarios.json` | `scenarios` | end-to-end runs of the engine (see below) |
 
@@ -24,6 +29,15 @@ Events carry the app's user-facing version string in a top-level `appVersion` fi
 reads it once at session start from its platform: Unity `Application.version`, Android `PackageInfo.versionName`, iOS
 `CFBundleShortVersionString` (not `CFBundleVersion`, the build number). The vectors take the value as an input
 (`app_version` in `payloads.json` bodies and in the `new_process` step).
+
+## Bucketing id
+
+A value may set `bucketing_experiment_id` to keep each device's bucket across a percentage change (a ramp). The bucket
+is then salted with it instead of `experiment_id`. An assigned `upliftAssignment` carries `bucketing_experiment_id` and
+`bucket` (an integer) right after `metica_percentage`; unassigned and client-managed rows have neither. The scenarios
+`ramp_keeps_bucket` and `ramp_moves_only_devices_between_shares` cover a ramp, a chained ramp, a ramped value served
+from the cache after a relaunch and on a new UTC day, and an invalid `bucketing_experiment_id` reported and cached. The
+assignment in `results` has no `bucketing_experiment_id` (the Unity result keeps it internal); the events carry it.
 
 ## Scenarios
 

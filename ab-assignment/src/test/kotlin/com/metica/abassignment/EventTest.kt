@@ -34,7 +34,9 @@ internal class EventTest : AssignmentTestBase() {
         assertFalse(e.payload.containsKey("custom_user_ids"))
         assertFalse(e.payload.containsKey("error"))
         assertFalse("the SDK adds the user id", e.payload.containsKey("user_id"))
-        assertFalse(e.payload.containsKey("bucket"))
+        assertEquals("experiment_id when the value has none", EXPERIMENT_A, e.payload["bucketing_experiment_id"])
+        assertTrue(e.payload["bucket"] is Long)
+        assertEquals(Bucketing.bucket(EXPERIMENT_A, user).toLong(), e.payload["bucket"])
     }
 
     // Unity: EventTests.TheEventIsSentWhenTheGroupIsDecidedNotAtStartup
@@ -64,6 +66,8 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals("unassigned_waiting", waiting.payload["config_source"])
         assertFalse((waiting.payload["error"] as String?).isNullOrEmpty())
         assertFalse(waiting.payload.containsKey("metica_percentage"))
+        assertFalse(waiting.payload.containsKey("bucketing_experiment_id"))
+        assertFalse(waiting.payload.containsKey("bucket"))
         // Next session the value arrives before the group is needed: assigned from it.
         startSession(configA())
         assertAssignedFrom(assignments()[1], "remote_this_session")
@@ -84,6 +88,7 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals("unassigned", failed.payload["group"])
         assertEquals("unassigned_error", failed.payload["config_source"])
         assertFalse((failed.payload["error"] as String?).isNullOrEmpty())
+        assertFalse(failed.payload.containsKey("bucket"))
     }
 
     private fun assertAssignedFrom(e: SentEvent, configSource: String) {
@@ -382,6 +387,44 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals(2, configFetches().size)
         assertEquals("success", configFetches()[1].payload["fetch_status"])
         assertEquals("a late valid value is still cached", EXPERIMENT_B, startSession().experimentId)
+    }
+
+    // A process started in the background (a push, a job) starts the session at process start, but the fetch window
+    // starts when the app first comes to the foreground. iOS: same rule and test. A Unity session starts only in a
+    // foreground player, so it has no background start.
+    @Test
+    fun `fetch window starts at the first foreground`() {
+        newProcess()
+        clock.advance(60_000)
+        ABAssignment.onApplicationResumed()
+        ABAssignment.tick()
+        assertEquals("no timeout when the app is opened", 0, configFetches().size)
+        clock.advance(1_000)
+        ABAssignment.reportRemoteConfig(RemoteConfigStatus.SUCCESS, configA(), null)
+        assertEquals(1, configFetches().size)
+        assertEquals("success", configFetches()[0].payload["fetch_status"])
+        assertEquals("latency from the first foreground", 1_000L, configFetches()[0].payload["fetch_latency_ms"])
+        assertEquals(AssignmentResult.SOURCE_REMOTE_THIS_SESSION, ABAssignment.current!!.configSource)
+    }
+
+    // The timeout counts from the first foreground, and a later resume does not start it again. Unity:
+    // EventTests.PauseAndResumeDoNotRestartTheFetchWindow; iOS: same test.
+    @Test
+    fun `timeout counts from the first foreground`() {
+        newProcess()
+        clock.advance(60_000)
+        ABAssignment.onApplicationResumed()
+        clock.advance(5_000)
+        ABAssignment.onApplicationPaused()
+        ABAssignment.onApplicationResumed()
+        clock.advance(4_999)
+        ABAssignment.tick()
+        assertEquals(0, configFetches().size)
+        clock.advance(1)
+        ABAssignment.tick()
+        assertEquals(1, configFetches().size)
+        assertEquals("timeout", configFetches()[0].payload["fetch_status"])
+        assertEquals(10_000L, configFetches()[0].payload["fetch_latency_ms"])
     }
 
     // Unity: EventTests.SecondFetchResultWithoutTimeoutSendsNoSecondEvent

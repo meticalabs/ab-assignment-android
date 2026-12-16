@@ -254,6 +254,112 @@ internal class AssignmentTest : AssignmentTestBase() {
         assertEquals(false, assignments()[1].payload["metica_route"])
     }
 
+    // Unity: AssignmentTests.RampKeepsTheBucketAndMovesOnlyBaselineBelowTheNewShare
+    @Test
+    fun `ramp keeps the bucket and moves only baseline below the new share`() {
+        val cases = listOf(
+            Group.METICA to Group.METICA,
+            Group.BASELINE to Group.METICA,
+            Group.BASELINE to Group.BASELINE,
+        )
+        for ((before, after) in cases) {
+            tearDownBase()
+            setUpBase()
+            val user = findRampUserId(before, after)
+            setUserId(user)
+            val a = startSession(configA())
+            ABAssignment.reportRemoteConfig(
+                RemoteConfigStatus.SUCCESS, rampConfig(EXPERIMENT_B, "90", EXPERIMENT_A), null
+            )
+            val b = startSession()
+
+            assertEquals("$before to $after", before, a.group)
+            assertEquals("$before to $after", after, b.group)
+            assertEquals(EXPERIMENT_B, b.experimentId)
+            assertEquals(9000, b.meticaPercentageBasisPoints)
+            assertEquals(a.bucket, b.bucket)
+            assertTrue(b.isNewAssignment)
+            assertEquals(EXPERIMENT_B, assignments()[1].payload["experiment_id"])
+            assertEquals("cached_remote", assignments()[1].payload["config_source"])
+            assertEquals(EXPERIMENT_A, assignments()[1].payload["bucketing_experiment_id"])
+            assertEquals(Bucketing.bucket(EXPERIMENT_A, user).toLong(), assignments()[1].payload["bucket"])
+        }
+    }
+
+    // Unity: AssignmentTests.RampWithTheKillSwitchKeepsTheBucketAndGroupButRoutesNoDevice
+    @Test
+    fun `ramp with the kill switch keeps the bucket and group but routes no device`() {
+        val user = findRampUserId(Group.BASELINE, Group.METICA)
+        setUserId(user)
+        val a = startSession(configA())
+        assertEquals(Group.BASELINE, a.group)
+        ABAssignment.reportRemoteConfig(
+            RemoteConfigStatus.SUCCESS, rampConfig(EXPERIMENT_B, "90", EXPERIMENT_A, enabled = false), null
+        )
+
+        val disabled = startSession()
+        assertEquals("the ramp moved the device", Group.METICA, disabled.group)
+        assertEquals(a.bucket, disabled.bucket)
+        assertFalse(disabled.enabled)
+        assertFalse("the kill switch routes no device to Metica", disabled.runMetica)
+        val disabledEvent = assignments()[assignments().size - 1]
+        assertEquals("metica", disabledEvent.payload["group"])
+        assertEquals(false, disabledEvent.payload["metica_route"])
+        assertEquals(EXPERIMENT_A, disabledEvent.payload["bucketing_experiment_id"])
+        assertEquals(a.bucket.toLong(), disabledEvent.payload["bucket"])
+        ABAssignment.reportRemoteConfig(
+            RemoteConfigStatus.SUCCESS, rampConfig(EXPERIMENT_B, "90", EXPERIMENT_A), null
+        )
+
+        val enabled = startSession()
+        assertEquals(Group.METICA, enabled.group)
+        assertEquals(a.bucket, enabled.bucket)
+        assertTrue(enabled.runMetica)
+    }
+
+    // Unity: AssignmentTests.RampWithTheDebugOverrideKeepsTheRampedGroupAndChangesOnlyTheRoute
+    @Test
+    fun `ramp with the debug override keeps the ramped group and changes only the route`() {
+        data class Case(val before: Group, val after: Group, val label: String, val forced: Group, val runMetica: Boolean)
+        val cases = listOf(
+            Case(Group.BASELINE, Group.METICA, "metica", Group.BASELINE, false),
+            Case(Group.BASELINE, Group.BASELINE, "baseline", Group.METICA, true),
+        )
+        for (c in cases) {
+            tearDownBase()
+            setUpBase()
+            val user = findRampUserId(c.before, c.after)
+            setUserId(user)
+            val a = startSession(configA())
+            assertEquals(c.toString(), c.before, a.group)
+            ABAssignment.setDebugOverride(c.forced)
+            ABAssignment.reportRemoteConfig(
+                RemoteConfigStatus.SUCCESS, rampConfig(EXPERIMENT_B, "90", EXPERIMENT_A), null
+            )
+
+            val b = startSession()
+            assertEquals("the group comes from the kept bucket: $c", c.after, b.group)
+            assertEquals(c.toString(), a.bucket, b.bucket)
+            assertEquals("the override decides the route: $c", c.runMetica, b.runMetica)
+            val assignment = assignments()[assignments().size - 1]
+            assertEquals(c.toString(), c.label, b.label)
+            assertEquals(c.toString(), c.label, assignment.payload["group"])
+            assertEquals(c.toString(), c.runMetica, assignment.payload["metica_route"])
+            assertEquals(c.toString(), EXPERIMENT_A, assignment.payload["bucketing_experiment_id"])
+        }
+    }
+
+    // Unity: AssignmentTests.RampNeverMovesAMeticaDeviceToBaseline
+    @Test
+    fun `ramp never moves a metica device to baseline`() {
+        for (i in 0 until 10000) {
+            val bucket = Bucketing.bucket(EXPERIMENT_A, "user-$i")
+            if (Bucketing.groupFor(bucket, 5000) == Group.METICA) {
+                assertEquals(Group.METICA, Bucketing.groupFor(bucket, 9000))
+            }
+        }
+    }
+
     // Unity: AssignmentTests.AToBToARestoresTheOriginalGroup
     @Test
     fun `A to B to A restores the original group`() {

@@ -1,6 +1,6 @@
 {
-  "source": "ab-assignment-unity 8c213cf (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
-  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "source": "ab-assignment-unity 816b846 (Packages/com.abassignment.unity/Runtime), Mono of Unity 6000.6.3f1, Json.NET 13.0.2",
+  "generated_by": "spec/generate.sh (see spec/GENERATING.md)",
   "description": "Json.cs: parse (TryParse -> Write of the parsed value, or the exact error), double and string formatting by Json.Write (persisted values) and by Json.NET (request bodies), and JsonNumber.ToLongOrDouble.",
   "parse": [
     {
@@ -272,8 +272,8 @@
     },
     {
       "input": "-0",
-      "json_write": "-0.0",
-      "newtonsoft": "-0.0"
+      "json_write": "0.0",
+      "newtonsoft": "0.0"
     },
     {
       "input": "1",
@@ -342,13 +342,13 @@
     },
     {
       "input": "1e15",
-      "json_write": "1000000000000000.0",
-      "newtonsoft": "1000000000000000.0"
+      "json_write": "1E+15",
+      "newtonsoft": "1E+15"
     },
     {
       "input": "123456789012345.6",
-      "json_write": "123456789012345.6",
-      "newtonsoft": "123456789012345.6"
+      "json_write": "123456789012345.59",
+      "newtonsoft": "123456789012345.59"
     },
     {
       "input": "1234567890123456",
@@ -357,8 +357,8 @@
     },
     {
       "input": "1e16",
-      "json_write": "10000000000000000.0",
-      "newtonsoft": "10000000000000000.0"
+      "json_write": "1E+16",
+      "newtonsoft": "1E+16"
     },
     {
       "input": "1e21",
@@ -392,8 +392,8 @@
     },
     {
       "input": "5e-324",
-      "json_write": "5E-324",
-      "newtonsoft": "5E-324"
+      "json_write": "4.94065645841247E-324",
+      "newtonsoft": "4.94065645841247E-324"
     },
     {
       "input": "2.2250738585072014e-308",
@@ -462,8 +462,8 @@
     },
     {
       "input": "9.999999999999999e16",
-      "json_write": "99999999999999980.0",
-      "newtonsoft": "99999999999999980.0"
+      "json_write": "99999999999999984.0",
+      "newtonsoft": "99999999999999984.0"
     },
     {
       "input": "0.00009999",
@@ -552,7 +552,7 @@
     {
       "raw": "9223372036854775808",
       "type": "double",
-      "value": "9.223372036854776E+18"
+      "value": "9.2233720368547758E+18"
     },
     {
       "raw": "-9223372036854775808",
@@ -562,7 +562,7 @@
     {
       "raw": "-9223372036854775809",
       "type": "double",
-      "value": "-9.223372036854776E+18"
+      "value": "-9.2233720368547758E+18"
     },
     {
       "raw": "1.0",
@@ -586,13 +586,11 @@
     },
     {
       "raw": "1e400",
-      "type": "double",
-      "value": "Infinity"
+      "type": "out_of_range"
     },
     {
       "raw": "-1e400",
-      "type": "double",
-      "value": "-Infinity"
+      "type": "out_of_range"
     },
     {
       "raw": "1e-400",

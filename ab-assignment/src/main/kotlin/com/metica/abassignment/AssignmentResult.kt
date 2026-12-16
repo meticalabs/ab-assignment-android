@@ -16,6 +16,11 @@ public class AssignmentResult internal constructor(
     public val enabled: Boolean,
     /** The experiment in effect this session. Empty when unassigned, or when client-managed without one. */
     public val experimentId: String,
+    /**
+     * The id that salts [bucket]: the config's bucketing_experiment_id, else [experimentId]. Empty when unassigned or
+     * client-managed.
+     */
+    internal val bucketingExperimentId: String,
     /** metica_percentage of the config in effect, in basis points (0..10000). 0 when unassigned or client-managed. */
     public val meticaPercentageBasisPoints: Int,
     /** 0..9999. -1 when unassigned or client-managed. */
@@ -57,7 +62,9 @@ public class AssignmentResult internal constructor(
             if (reason.isNullOrEmpty()) {
                 reason = "unknown error"
             }
-            return AssignmentResult(Group.UNASSIGNED, false, false, "", 0, -1, userId, sessionId, source, false, reason)
+            return AssignmentResult(
+                Group.UNASSIGNED, false, false, "", "", 0, -1, userId, sessionId, source, false, reason
+            )
         }
     }
 }

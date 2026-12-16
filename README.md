@@ -9,7 +9,7 @@ You set the split in one Firebase Remote Config parameter. The library decides t
 
 The library has no dependency on Firebase, AppLovin MAX or the Metica SDK. Your app keeps calling those itself; the library only tells it which route to take.
 
-This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0. It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
+This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.4.0 ([PR #10](https://github.com/meticalabs/ab-assignment-unity/pull/10), commit 816b846). It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). This port checks itself against the golden vectors in [`spec/`](spec/), generated from the Unity C# code on the Mono of the Unity editor by `spec/generate.sh`. The iOS port has its own fixture, recorded in the Unity editor ([`ParityFixture/`](https://github.com/meticalabs/ab-assignment-ios/tree/main/ParityFixture)); this port replays a copy of it as well.
 
 AB Assignment is built and maintained by Metica. Metica's documentation: [AB Assignment library](https://docs.metica.com/api/ab-assignment-library).
 
@@ -48,21 +48,23 @@ Then add the dependency to your app module:
 
 ```kotlin
 dependencies {
-    implementation("com.github.meticalabs:ab-assignment-android:0.1.0")
+    implementation("com.github.meticalabs:ab-assignment-android:1.0.0")
 }
 ```
 
-`0.1.0` is a release tag of this repository and pins the version. To update later, change the tag.
+`1.0.0` is a release tag of this repository and pins the version. To update later, change the tag.
 
-Other ways, all from source. They use the library's own coordinates, `com.metica:ab-assignment:0.1.0`:
+Minimum Kotlin version: 2.1. The library is built with Kotlin 2.1.21 and depends on `kotlin-stdlib` 2.1.21, so a Kotlin app must compile with Kotlin 2.1 or later. Older Kotlin compilers are not tested.
 
-**Maven local.** Run `./gradlew :ab-assignment:publishToMavenLocal` in a checkout of this repository, then add `mavenLocal()` to your repositories and depend on `com.metica:ab-assignment:0.1.0`.
+Other ways, all from source. They use the library's own coordinates, `com.metica:ab-assignment:1.0.0`:
 
-**Gradle composite build.** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts` with `includeBuild("../ab-assignment-android")`. Then depend on `com.metica:ab-assignment:0.1.0` as if it were published; Gradle builds it from source.
+**Maven local.** Run `./gradlew :ab-assignment:publishToMavenLocal` in a checkout of this repository, then add `mavenLocal()` to your repositories and depend on `com.metica:ab-assignment:1.0.0`.
+
+**Gradle composite build.** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts` with `includeBuild("../ab-assignment-android")`. Then depend on `com.metica:ab-assignment:1.0.0` as if it were published; Gradle builds it from source.
 
 **Module copy.** Copying `ab-assignment/` into your project also works, but its build file reads versions from this repository's `gradle/libs.versions.toml`; add those entries to your own catalog. The composite build avoids that.
 
-The library adds `INTERNET` to your manifest and registers one [androidx.startup](https://developer.android.com/topic/libraries/app-startup) initializer (see [App start](#31-app-start)). Its runtime dependencies are `kotlin-stdlib`, `androidx.lifecycle:lifecycle-process` 2.6.2 and `androidx.startup:startup-runtime` 1.1.1.
+The library adds `INTERNET` to your manifest and registers one [androidx.startup](https://developer.android.com/topic/libraries/app-startup) initializer (see [App start](#31-app-start)). Its runtime dependencies are `kotlin-stdlib` 2.1.21, `androidx.lifecycle:lifecycle-process` 2.6.2 and `androidx.startup:startup-runtime` 1.1.1.
 
 ---
 
@@ -79,8 +81,9 @@ This is the same parameter as in the Unity package, so a game on both engines us
 | `experiment_id` | `<studio>_<game>-<YYYYMMDD>-<percentage>`. Lower case `a-z`, `0-9`, `_` and `.` only, no `-` inside the names. The date is the day you publish; it is only a label. |
 | `metica_percentage` | Share of players in the Metica group, 0 to 100, at most two decimals. It must equal the last part of `experiment_id` (`...-50` goes with `50`). |
 | `enabled` | `true`. Set it to `false` to stop Metica ads (see [kill switch](#5-kill-switch-and-later-changes)). |
+| `bucketing_experiment_id` | Optional; leave it out for a new test. Only for a percentage change that keeps players in their group (see [later changes](#5-kill-switch-and-later-changes)): the id of the earlier experiment whose buckets this one keeps. Same format as `experiment_id`; its last part is not compared with `metica_percentage`. |
 
-A value that breaks a rule is ignored by every device, which keeps its last valid value.
+A value that breaks a rule is ignored by the device, which keeps its last valid value. One exception: a malformed `bucketing_experiment_id` is rejected only by builds that read the field (this library from 1.0.0, Unity 2.4.0 or later); Unity 2.3.0 and earlier ignore the field and accept the value.
 
 To set the value, use the command-line tool in the Unity repository, [`tools/ab_assignment.mjs`](https://github.com/meticalabs/ab-assignment-unity/tree/main/tools) (Node 18.3 or later, Firebase Remote Config Admin role). It builds the value, checks it, shows what will change and asks before it publishes; `get`, `disable` and `enable` cover the rest. Its README has the credentials and all options. You can also add the parameter in the Firebase console: data type JSON, the value above as default value, **Use in-app default** unchecked, no conditions.
 
@@ -121,7 +124,7 @@ From Java: `ABAssignment.initialize(this, new ABAssignmentOptions(METICA_APP_ID,
 
 That is the only setup call. From then on the library sends its events to Metica by itself, for every group, without the Metica SDK. Events logged before `initialize` wait in a queue on the device.
 
-The session (user id, event queue, the 10-second fetch timer) starts when the app process starts, before `Application.onCreate`, through an androidx.startup initializer; this is what the Unity package does before the first scene loads. The session lasts as long as the process: a process that Android keeps cached and reuses for the next launch continues the same session.
+The session (user id, event queue) starts when the app process starts, before `Application.onCreate`, through an androidx.startup initializer; this is what the Unity package does before the first scene loads. The 10-second fetch timer starts at the first foreground after the session starts. The session lasts as long as the process: a process that Android keeps cached and reuses for the next launch continues the same session.
 
 Keep androidx.startup's `InitializationProvider` in your merged manifest: the library learns from `ProcessLifecycleOwner`, which starts through it, when the app comes to the foreground and goes to the background, and without it the deadlines, the day change and send-on-background stop working. If you need to start the session yourself, remove only the library's initializer entry:
 
@@ -311,7 +314,7 @@ Debuggable builds also log one line per request with the host, the number of eve
 
 To test a fresh install: `adb shell pm clear <your.package.name>`. This also creates a new user id, so the device may land in the other group.
 
-To force a route while testing (debuggable builds only), call `ABAssignment.setDebugOverride(Group.METICA)` or `Group.BASELINE`. It applies from the next launch and changes the route only, not the group label. The kill switch wins over it: with `"enabled": false` the route stays off on that device even with the override set (a warning says the override was ignored). It has no effect while the device is unassigned. `setDebugOverride(null)` clears it.
+To force a route while testing (debuggable builds only), call `ABAssignment.setDebugOverride(Group.METICA)` or `Group.BASELINE`. The override is saved on the device and read when the group is decided, so it applies from the next launch, or in this session if the group is not decided yet (nothing has read `current` or called `tagPlacement` or `reportAdsInit`). It changes the route only, not the group label. The kill switch wins over it: when the group is decided from a value with `"enabled": false`, the route stays off even with the override set (a warning says the override was ignored), and the override applies again once the group is decided from a value with `"enabled": true`. It has no effect while the device is unassigned (no Firebase value saved yet) or in client-managed mode. `setDebugOverride(null)` clears it, with the same timing.
 
 ---
 
@@ -321,7 +324,8 @@ To force a route while testing (debuggable builds only), call `ABAssignment.setD
 |---|---|
 | Stop Metica ads for everyone | Publish the same value with `"enabled": false`, or `node ab_assignment.mjs disable --project <id>` |
 | Turn Metica ads back on | Publish the same value with `"enabled": true`, or `node ab_assignment.mjs enable --project <id>` |
-| Change the percentage | Publish a new `experiment_id` with today's date and the new percentage (with the tool: `set ... --new-experiment`). All players are split again. |
+| Change the percentage and split all players again | Publish a new `experiment_id` with today's date and the new percentage (with the tool: `set ... --new-experiment`). |
+| Change the percentage and keep players in their group | Publish a new `experiment_id` with today's date and the new percentage, plus `"bucketing_experiment_id"` set to the published value's `bucketing_experiment_id`, or to the published `experiment_id` if the value has none (first change) (with the tool: `set ... --ramp`). A higher percentage only moves Baseline players to Metica. Players on a build whose library ignores the field (Unity 2.3.0 and earlier, or an Android or iOS build from before 1.0.0) are split again. |
 
 - With `enabled: false` every device runs your own ad code. Groups and labels stay the same, so the data stays comparable.
 - A new value applies on the device's next launch (or in the current session, if it arrives before ads start). Expect a few days until all active players have it.
@@ -429,13 +433,14 @@ Java callers get overloads for the optional parameters (`@JvmOverloads`).
 
 ### Groups, bucketing and the decision
 
-- `bucket = uint64_be(SHA256(UTF8(experiment_id + ":" + user_id))[0..8]) % 10000`; `group = bucket < metica_percentage × 100 ? METICA : BASELINE`. The salt is the full `experiment_id`, so the group is a pure function of `(user_id, experiment_id)`, the same on Unity, Android and iOS.
+- `bucket = uint64_be(SHA256(UTF8(bucketing_experiment_id + ":" + user_id))[0..8]) % 10000`; `group = bucket < metica_percentage × 100 ? METICA : BASELINE`. The salt is `bucketing_experiment_id`, which is the full `experiment_id` unless the value sets another one, so the group is a pure function of `(user_id, bucketing_experiment_id, metica_percentage)`, the same on Unity, Android and iOS.
+- **Percentage change that keeps the buckets (ramp):** a new `experiment_id` whose `bucketing_experiment_id` is the published value's `bucketing_experiment_id`, or the published `experiment_id` on the first ramp, gives every device the bucket it already has. A higher percentage then moves only Baseline devices with a bucket between the old and the new share to Metica; no Metica device moves to Baseline. A lower percentage moves only Metica devices between the two shares to Baseline. Without `bucketing_experiment_id` a new `experiment_id` is an independent draw for every device.
 - The group is decided on first need from a valid Firebase value received earlier in this session (`remote_this_session`), otherwise the value cached from an earlier session (`cached_remote`). With neither, the session is unassigned (`unassigned_waiting`); `unassigned_error` means deciding failed (for example storage). After that it never changes during the session.
 - `runMetica` = `group == METICA && enabled`. The kill switch changes the route only, never the group or the label.
 
 ### Events
 
-The four events `upliftAssignment`, `upliftConfigFetch`, `upliftAdsInit` and `upliftCustomIdMapping`, their fields, when they are sent and every rule about them are exactly those of the Unity package; see its [events reference](https://github.com/meticalabs/ab-assignment-unity/blob/main/Packages/com.abassignment.unity/README.md#events). The payloads are byte-identical with the Unity code in ab-assignment-unity PR #9 (Unity 2.3.0 can cut `custom_user_ids` in the middle of an id; see [Link your own player id](#link-your-own-player-id)); [`spec/golden-vectors/scenarios.json`](spec/golden-vectors/scenarios.json) has full examples.
+The four events `upliftAssignment`, `upliftConfigFetch`, `upliftAdsInit` and `upliftCustomIdMapping`, their fields, when they are sent and every rule about them are exactly those of the Unity package; see its [events reference](https://github.com/meticalabs/ab-assignment-unity/blob/main/Packages/com.abassignment.unity/README.md#events). The payloads are byte-identical with the Unity code in ab-assignment-unity 2.4.0 (PR #10), which includes PR #9 (Unity 2.3.0 can cut `custom_user_ids` in the middle of an id; see [Link your own player id](#link-your-own-player-id)); [`spec/golden-vectors/scenarios.json`](spec/golden-vectors/scenarios.json) has full examples. `upliftAssignment` carries `bucketing_experiment_id` (the id that salts the bucket: the value's `bucketing_experiment_id`, else `experiment_id`) and `bucket` (long, 0 to 9999) after `metica_percentage`; like `metica_percentage`, not when unassigned or client-managed.
 
 Delivery: `POST https://api-global-gateway.prod-eu.metica.com/ingest/v1/events?appId=<appId>&userId=<userId>&platform=android` with `Content-Type: application/json` and `X-API-KEY`, a body `{"events":[...]}` of at most 10 events, each with only `eventType`, `eventId`, `appId`, `eventTime` (epoch ms), `userId`, `platform`, `appVersion` and `customPayload` (with `consent_status` at send time). `appVersion` is the app's `versionName` (`PackageInfo.versionName`), read once at session start and stored with each queued event, so an event keeps the version of the build that logged it; it is left out when `versionName` is missing or empty, and cut at 200 characters like a payload string. The Metica SDK sends the same field on its own events, so its events can be split by build too. `EventLogged` listeners do not get it. One request at a time; 2xx or a 4xx other than 408/429 removes the batch; anything else retries after `2^n` seconds with 50–100 % jitter, at most 5 minutes. After two sends in a row without an HTTP answer, or one timeout (20 s), requests move to `https://relay.prod-eu.metica.com`; a 5xx from the relay counts as no answer. The queue (at most 100 events, oldest dropped first) is persisted and sent again after a restart with the same `eventId`s, and sent at once when the app goes to the background.
 
@@ -451,7 +456,7 @@ State changes are main-thread only (`Looper.getMainLooper()`); other threads get
 
 ### Lifecycle
 
-A main-looper tick (every 100 ms) checks the 10 s fetch and 30 s ads-init deadlines and the UTC day change, and sends queued events. It runs only while the app is in the foreground, so a process started in the background (a push, a job) does not send a fetch timeout. `ProcessLifecycleOwner` reports the app going to the background (queued events are sent at once and the tick stops) and coming back (day change check, send, tick again). Unity does the same from a hidden object's `Update`, `OnApplicationPause` and `OnApplicationFocus`; see the CHANGELOG for the small differences.
+A main-looper tick (every 100 ms) checks the 10 s fetch and 30 s ads-init deadlines and the UTC day change, and sends queued events. It runs only while the app is in the foreground, and the 10 s fetch window starts at the first foreground after the session starts, so a process started in the background (a push, a job) does not send a fetch timeout, and if the player opens the app later, Firebase has the full 10 s. `ProcessLifecycleOwner` reports the app going to the background (queued events are sent at once and the tick stops) and coming back (day change check, send, tick again). Unity does the same from a hidden object's `Update`, `OnApplicationPause` and `OnApplicationFocus`; see the CHANGELOG for the small differences.
 
 ### Storage
 
@@ -470,7 +475,7 @@ Moving a Unity game to this library: the Unity package keeps the same keys in Un
 ```
 ab-assignment/          the library (com.metica:ab-assignment)
 sample/                 sample app (Firebase Remote Config, simulated ad SDKs)
-spec/                   shared golden vectors and how they were generated
+spec/                   golden vectors and how they were generated
 gradle/libs.versions.toml  versions
 ```
 
@@ -479,13 +484,13 @@ Build and test with JDK 17:
 ```bash
 ./gradlew build test lint                      # everything
 ./gradlew :ab-assignment:testDebugUnitTest     # library tests
-./gradlew :ab-assignment:publishToMavenLocal   # com.metica:ab-assignment:0.1.0 in ~/.m2
+./gradlew :ab-assignment:publishToMavenLocal   # com.metica:ab-assignment:1.0.0 in ~/.m2
 ./gradlew :sample:assembleDebug
 ```
 
 The sample builds without Firebase configuration. To fetch a real value, put your `google-services.json` in `sample/` (it is git-ignored); the Google services plugin is applied only when that file exists.
 
-The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which run the same JSON files as the iOS port.
+The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which replay the JSON files in `spec/`: the golden vectors and the copy of the iOS parity fixture.
 
 Rules for changes:
 

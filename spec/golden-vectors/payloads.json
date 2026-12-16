@@ -1,6 +1,6 @@
 {
-  "source": "ab-assignment-unity 8c213cf (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
-  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "source": "ab-assignment-unity 816b846 (Packages/com.abassignment.unity/Runtime), Mono of Unity 6000.6.3f1, Json.NET 13.0.2",
+  "generated_by": "spec/generate.sh (see spec/GENERATING.md)",
   "description": "MeticaIngestEventSender.BuildBody (byte-exact request bodies; payload entries are [key, type, value] as in event-validation.json; appVersion is left out when app_version is null), Encode (query values), AssignmentEngine.EncodeCustomIds (custom_user_ids), BackoffMs and IsPermanentFailure. Request URLs: {base}/ingest/v1/events?appId=Encode(appId)&userId=Encode(userId)&platform=android; see scenarios.json for full requests.",
   "bodies": [
     {

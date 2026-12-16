@@ -43,7 +43,10 @@ internal class AssignmentEngine(
 
     // Read once at session start; null when unknown.
     private var appVersion: String? = null
+
+    // Start of the 10 s fetch window: session start, then again at the first foreground.
     private var initMs = 0L
+    private var foregroundSeen = false
 
     // A valid Firebase value received in this session before the group was decided.
     private var remoteThisSession: AssignmentConfig? = null
@@ -358,7 +361,7 @@ internal class AssignmentEngine(
         }
         this.providerUserId = providerUserId
         val reported = AssignmentResult(
-            group, group == Group.METICA, true, experiment, 0, -1, userId, sessionId,
+            group, group == Group.METICA, true, experiment, "", 0, -1, userId, sessionId,
             AssignmentResult.SOURCE_CLIENT_MANAGED, false, null
         )
         current = reported
@@ -541,6 +544,12 @@ internal class AssignmentEngine(
         if (!sessionStarted || !checkMainThread("OnApplicationResumed")) {
             return
         }
+        if (!foregroundSeen) {
+            foregroundSeen = true
+            // A process started in the background (a push, a job) starts the session but not the fetch window, so the
+            // game gets the full 10 s once it is opened. Unity starts its session only in a foreground player.
+            initMs = clock.elapsedMilliseconds
+        }
         if (current != null) {
             checkDayChange()
         }
@@ -566,11 +575,11 @@ internal class AssignmentEngine(
         if (group != null) {
             store.setString(DEBUG_KEY, Labels.forGroup(group))
             AssignmentLog.info(
-                "Debug override set to " + Labels.forGroup(group) + "; it applies from the next session."
+                "Debug override set to " + Labels.forGroup(group) + "; it applies the next time the group is decided."
             )
         } else {
             store.deleteKey(DEBUG_KEY)
-            AssignmentLog.info("Debug override cleared; this applies from the next session.")
+            AssignmentLog.info("Debug override cleared; this applies the next time the group is decided.")
         }
         store.save()
     }
@@ -619,7 +628,7 @@ internal class AssignmentEngine(
             )
         }
 
-        val bucket = Bucketing.bucket(config.experimentId, userId)
+        val bucket = Bucketing.bucket(config.bucketingExperimentId, userId)
         val group = Bucketing.groupFor(bucket, config.meticaPercentageBasisPoints)
         val runMetica: Boolean
         if (config.enabled) {
@@ -630,8 +639,8 @@ internal class AssignmentEngine(
         }
         val isNew = recordEnrollment(config.experimentId)
         return AssignmentResult(
-            group, runMetica, config.enabled, config.experimentId, config.meticaPercentageBasisPoints, bucket,
-            userId, sessionId, source, isNew, null
+            group, runMetica, config.enabled, config.experimentId, config.bucketingExperimentId,
+            config.meticaPercentageBasisPoints, bucket, userId, sessionId, source, isNew, null
         )
     }
 
@@ -795,6 +804,8 @@ internal class AssignmentEngine(
             payload["assignment_user_id"] = r.userId
         } else if (r.group != Group.UNASSIGNED) {
             payload["metica_percentage"] = percentageValue(r.meticaPercentageBasisPoints)
+            payload["bucketing_experiment_id"] = r.bucketingExperimentId
+            payload["bucket"] = r.bucket.toLong()
         }
         // remote_this_session / cached_remote when assigned; unassigned_waiting / unassigned_error when not;
         // client_managed when the game reported the group.
@@ -909,7 +920,7 @@ internal class AssignmentEngine(
         e.eventId = UUID.randomUUID().toString()
         e.eventTimeMs = clock.utcNowMs
         e.userId = userId
-        // 0.1.0 cut errors at 256 characters; ingestion would accept a longer string and drop it later.
+        // Unity 0.1.0 cut errors at 256 characters; ingestion would accept a longer string and drop it later.
         EventValidation.capStrings(e.payload)
     }
 
