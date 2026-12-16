@@ -250,7 +250,7 @@ namespace AB.Assignment.VectorGen {
                 "a@b@c.com", "1http://x.com", "ht%tp://x.com", "api.customer.com:99999999999999999999"
             };
             var cases = new JArray();
-            foreach (string input in inputs) {
+            foreach (string input in inputs.Concat(RampInputs["custom_domain_inputs"].Select(v => (string)v))) {
                 var c = new JObject { ["input"] = input };
                 try {
                     c["base_url"] = CustomDomainValidator.Normalize(input);

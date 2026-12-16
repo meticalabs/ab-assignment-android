@@ -163,6 +163,18 @@ class CustomDomainTest {
         }
     }
 
+    // Mono's Uri.TryCreate rejects a URI string of 65,520 characters or more, so a host of short labels is accepted up
+    // to 65,519 characters counting "https://".
+    @Test
+    fun `a domain of 65520 characters or more counting https is rejected`() {
+        val longest = "abcdefghi.".repeat(6551) + "z"
+        assertEquals(65519, "https://$longest".length)
+        assertEquals("https://$longest", CustomDomainValidator.normalize(longest))
+        val tooLong = longest + "z"
+        val error = assertThrows(IllegalArgumentException::class.java) { CustomDomainValidator.normalize(tooLong) }
+        assertEquals("customDomain is not a valid host: '$tooLong'", error.message)
+    }
+
     // ---- resolution ----
 
     // Unity: CustomDomainTests.ResolveKeepsTheDefaultForBlankAndThrowsOnInvalid

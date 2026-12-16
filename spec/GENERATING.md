@@ -40,9 +40,9 @@ UNITY_EDITOR=$HOME/Unity/Hub/Editor/6000.6.3f1/Editor/Unity spec/generate.sh ../
   `MeticaIngestEventSender.BuildBody/Encode/BackoffMs/IsPermanentFailure`, `AssignmentEngine.EncodeCustomIds`) for the
   per-function files, and drives the public `ABAssignment` API for `scenarios.json`. It writes the files with Json.NET,
   indented, with non-ASCII characters escaped.
-- The inputs are written in the generator and in `generator/inputs-ramp.json` (the ramp scenarios). They hold only
-  inputs (values, steps, descriptions), never an expected value. The generator runs every scenario twice and fails if
-  the two results differ.
+- The inputs are written in the generator and in `generator/inputs-ramp.json` (the ramp scenarios, the config values
+  added for `bucketing_experiment_id`, and the two longest custom domains). They hold only inputs (values, steps,
+  descriptions), never an expected value. The generator runs every scenario twice and fails if the two results differ.
 - Each file's `source` names the Unity commit, the editor version and the Json.NET version.
 
 The current files come from ab-assignment-unity `816b846` (PR #10, the 2.4.0 runtime) on the Mono of Unity

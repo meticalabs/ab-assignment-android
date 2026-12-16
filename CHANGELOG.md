@@ -20,9 +20,9 @@ Differences that come from the platform:
 - The session starts at process start through an androidx.startup initializer (Unity: before the first scene loads).
   Without it, it starts on the first call; calls made before the library has a `Context` are logged and ignored.
 - A session lasts as long as the process. A process started in the background (a push, a job) starts a session too;
-  it does not tick until the app comes to the foreground, and the 10 s fetch timer starts when the app first comes to
-  the foreground, so a player who opens the app later does not get an immediate fetch timeout. `fetch_latency_ms`
-  counts from the first foreground, or from process start for a result reported before it. A cached process
+  it does not tick until the app comes to the foreground, and the 10 s fetch timer starts at the first foreground
+  after the session starts, so a player who opens the app later does not get an immediate fetch timeout.
+  `fetch_latency_ms` counts from that foreground, or from process start for a result reported before it. A cached process
   reused for the next launch continues the same session. A Unity player starts its session only when the player
   starts.
 - androidx.startup's `InitializationProvider` must stay in the merged manifest (`ProcessLifecycleOwner` needs it); only
@@ -73,7 +73,9 @@ Parity follow-ups, as in ab-assignment-unity [PR #10](https://github.com/metical
 builds:
 
 - Custom domains are checked with Mono's URI rules, so unusual hosts and schemes are accepted or rejected as in Unity,
-  with the same error texts.
+  with the same error texts. A domain whose labels all have at most 63 characters is not limited to 256 characters;
+  that limit applies only to hosts with a longer label. A domain of 65,520 characters or more, counting `https://`, is
+  rejected.
 - A `metica_percentage` with more than 28 significant digits is rounded as Mono's `decimal.TryParse` rounds it.
 - Doubles in stored values and request bodies are written as Mono's `double.ToString("R")` writes them (15 significant
   digits when they read back as the same double, otherwise 17), and stored numbers are read with Mono's parser. For

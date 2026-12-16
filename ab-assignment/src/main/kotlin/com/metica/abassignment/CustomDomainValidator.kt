@@ -149,13 +149,19 @@ internal object CustomDomainValidator {
  * spec/ios-parity-fixture.json.
  */
 internal object MonoUri {
-    // Mono's UncNameHelper limit. Strict domain names (every label at most 63 characters) have no total limit.
+    // Mono's UncNameHelper limit. Strict domain names (every label at most 63 characters) are not limited to it.
     private const val MAX_UNC_NAME_LENGTH = 256
+
+    // Mono rejects a URI string of 0xFFF0 (65,520) characters or more.
+    private const val MAX_URI_LENGTH = 0xFFF0
     private val SCHEMES_THAT_NEED_A_HOST =
         setOf("http", "https", "ws", "wss", "ftp", "gopher", "telnet", "nntp", "net.tcp", "net.pipe")
     private val SCHEMES_WITHOUT_HOST_RULES = setOf("mailto", "news")
 
     fun scheme(text: String): String? {
+        if (text.length >= MAX_URI_LENGTH) {
+            return null
+        }
         val colon = text.indexOf(':')
         if (colon <= 0 || !isAlpha(text[0]) || !text.substring(0, colon).all { isSchemeCharacter(it) }) {
             return null

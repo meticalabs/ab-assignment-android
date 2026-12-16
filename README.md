@@ -122,7 +122,7 @@ From Java: `ABAssignment.initialize(this, new ABAssignmentOptions(METICA_APP_ID,
 
 That is the only setup call. From then on the library sends its events to Metica by itself, for every group, without the Metica SDK. Events logged before `initialize` wait in a queue on the device.
 
-The session (user id, event queue) starts when the app process starts, before `Application.onCreate`, through an androidx.startup initializer; this is what the Unity package does before the first scene loads. The 10-second fetch timer starts when the app first comes to the foreground. The session lasts as long as the process: a process that Android keeps cached and reuses for the next launch continues the same session.
+The session (user id, event queue) starts when the app process starts, before `Application.onCreate`, through an androidx.startup initializer; this is what the Unity package does before the first scene loads. The 10-second fetch timer starts at the first foreground after the session starts. The session lasts as long as the process: a process that Android keeps cached and reuses for the next launch continues the same session.
 
 Keep androidx.startup's `InitializationProvider` in your merged manifest: the library learns from `ProcessLifecycleOwner`, which starts through it, when the app comes to the foreground and goes to the background, and without it the deadlines, the day change and send-on-background stop working. If you need to start the session yourself, remove only the library's initializer entry:
 
@@ -454,7 +454,7 @@ State changes are main-thread only (`Looper.getMainLooper()`); other threads get
 
 ### Lifecycle
 
-A main-looper tick (every 100 ms) checks the 10 s fetch and 30 s ads-init deadlines and the UTC day change, and sends queued events. It runs only while the app is in the foreground, and the 10 s fetch window starts when the app first comes to the foreground, so a process started in the background (a push, a job) does not send a fetch timeout, and if the player opens the app later, Firebase has the full 10 s. `ProcessLifecycleOwner` reports the app going to the background (queued events are sent at once and the tick stops) and coming back (day change check, send, tick again). Unity does the same from a hidden object's `Update`, `OnApplicationPause` and `OnApplicationFocus`; see the CHANGELOG for the small differences.
+A main-looper tick (every 100 ms) checks the 10 s fetch and 30 s ads-init deadlines and the UTC day change, and sends queued events. It runs only while the app is in the foreground, and the 10 s fetch window starts at the first foreground after the session starts, so a process started in the background (a push, a job) does not send a fetch timeout, and if the player opens the app later, Firebase has the full 10 s. `ProcessLifecycleOwner` reports the app going to the background (queued events are sent at once and the tick stops) and coming back (day change check, send, tick again). Unity does the same from a hidden object's `Update`, `OnApplicationPause` and `OnApplicationFocus`; see the CHANGELOG for the small differences.
 
 ### Storage
 
