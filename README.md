@@ -11,6 +11,8 @@ The library has no dependency on Firebase, AppLovin MAX or the Metica SDK. Your 
 
 This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0. It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
 
+AB Assignment is built and maintained by Metica. Metica's documentation: [AB Assignment library](https://docs.metica.com/api/ab-assignment-library).
+
 ## Contents
 
 1. [Install](#1-install)
@@ -30,25 +32,33 @@ Requirements: Android 5.0 (API 21) or later, Kotlin or Java. Your app needs Fire
 
 ## 1. Install
 
-The library is not on Maven Central yet. Use it from source in one of these ways. Coordinates: `com.metica:ab-assignment:0.1.0`.
-
-**Gradle composite build (recommended).** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts`:
+The library is published through [JitPack](https://jitpack.io/#meticalabs/ab-assignment-android). Add the JitPack repository in your `settings.gradle.kts`:
 
 ```kotlin
-includeBuild("../ab-assignment-android")
-```
-
-Then depend on it as if it were published; Gradle builds it from source:
-
-```kotlin
-dependencies {
-    implementation("com.metica:ab-assignment:0.1.0")
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven("https://jitpack.io")
+    }
 }
 ```
 
-**JitPack.** Add `maven("https://jitpack.io")` to your repositories and depend on `com.github.meticalabs:ab-assignment-android:<tag or commit>`. The repository is private, so JitPack needs an access token for it (see JitPack's documentation for private repositories).
+Then add the dependency to your app module:
 
-**Maven local.** `./gradlew :ab-assignment:publishToMavenLocal` in this repository, then `mavenLocal()` in your repositories and the coordinates above.
+```kotlin
+dependencies {
+    implementation("com.github.meticalabs:ab-assignment-android:0.1.0")
+}
+```
+
+`0.1.0` is a release tag of this repository and pins the version. To update later, change the tag.
+
+Other ways, all from source. They use the library's own coordinates, `com.metica:ab-assignment:0.1.0`:
+
+**Maven local.** Run `./gradlew :ab-assignment:publishToMavenLocal` in a checkout of this repository, then add `mavenLocal()` to your repositories and depend on `com.metica:ab-assignment:0.1.0`.
+
+**Gradle composite build.** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts` with `includeBuild("../ab-assignment-android")`. Then depend on `com.metica:ab-assignment:0.1.0` as if it were published; Gradle builds it from source.
 
 **Module copy.** Copying `ab-assignment/` into your project also works, but its build file reads versions from this repository's `gradle/libs.versions.toml`; add those entries to your own catalog. The composite build avoids that.
 
@@ -427,7 +437,7 @@ Java callers get overloads for the optional parameters (`@JvmOverloads`).
 
 The four events `upliftAssignment`, `upliftConfigFetch`, `upliftAdsInit` and `upliftCustomIdMapping`, their fields, when they are sent and every rule about them are exactly those of the Unity package; see its [events reference](https://github.com/meticalabs/ab-assignment-unity/blob/main/Packages/com.abassignment.unity/README.md#events). The payloads are byte-identical with the Unity code in ab-assignment-unity PR #9 (Unity 2.3.0 can cut `custom_user_ids` in the middle of an id; see [Link your own player id](#link-your-own-player-id)); [`spec/golden-vectors/scenarios.json`](spec/golden-vectors/scenarios.json) has full examples.
 
-Delivery: `POST https://api-global-gateway.prod-eu.metica.com/ingest/v1/events?appId=<appId>&userId=<userId>&platform=android` with `Content-Type: application/json` and `X-API-KEY`, a body `{"events":[...]}` of at most 10 events, each with only `eventType`, `eventId`, `appId`, `eventTime` (epoch ms), `userId`, `platform`, `appVersion` and `customPayload` (with `consent_status` at send time). `appVersion` is the app's `versionName` (`PackageInfo.versionName`), read once at session start and stored with each queued event, so an event keeps the version of the build that logged it; it is left out when `versionName` is missing or empty, and cut at 200 characters like a payload string. The Metica SDK sends the same field on its own events; it fills the `appversion` column of the `uplift_assignment`, `uplift_config_fetch` and `uplift_ads_init` tables, so those events can be split by build. `EventLogged` listeners do not get it. One request at a time; 2xx or a 4xx other than 408/429 removes the batch; anything else retries after `2^n` seconds with 50–100 % jitter, at most 5 minutes. After two sends in a row without an HTTP answer, or one timeout (20 s), requests move to `https://relay.prod-eu.metica.com`; a 5xx from the relay counts as no answer. The queue (at most 100 events, oldest dropped first) is persisted and sent again after a restart with the same `eventId`s, and sent at once when the app goes to the background.
+Delivery: `POST https://api-global-gateway.prod-eu.metica.com/ingest/v1/events?appId=<appId>&userId=<userId>&platform=android` with `Content-Type: application/json` and `X-API-KEY`, a body `{"events":[...]}` of at most 10 events, each with only `eventType`, `eventId`, `appId`, `eventTime` (epoch ms), `userId`, `platform`, `appVersion` and `customPayload` (with `consent_status` at send time). `appVersion` is the app's `versionName` (`PackageInfo.versionName`), read once at session start and stored with each queued event, so an event keeps the version of the build that logged it; it is left out when `versionName` is missing or empty, and cut at 200 characters like a payload string. The Metica SDK sends the same field on its own events, so its events can be split by build too. `EventLogged` listeners do not get it. One request at a time; 2xx or a 4xx other than 408/429 removes the batch; anything else retries after `2^n` seconds with 50–100 % jitter, at most 5 minutes. After two sends in a row without an HTTP answer, or one timeout (20 s), requests move to `https://relay.prod-eu.metica.com`; a 5xx from the relay counts as no answer. The queue (at most 100 events, oldest dropped first) is persisted and sent again after a restart with the same `eventId`s, and sent at once when the app goes to the background.
 
 Nothing else is sent: no library version, no device fields, no advertising or vendor id. The library never reads those ids. As with any HTTP request, Metica's servers see the device's IP address.
 
@@ -475,7 +485,14 @@ Build and test with JDK 17:
 
 The sample builds without Firebase configuration. To fetch a real value, put your `google-services.json` in `sample/` (it is git-ignored); the Google services plugin is applied only when that file exists.
 
-The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which run the same JSON files as the iOS port. See [AGENTS.md](AGENTS.md) for the rules on changing behaviour.
+The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which run the same JSON files as the iOS port.
+
+Rules for changes:
+
+- **Parity.** Behaviour must match [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity). To change behaviour, change the Unity package first (or agree the change for all platforms), regenerate the golden vectors from the Unity code ([`spec/GENERATING.md`](spec/GENERATING.md)), then change this port and its tests. Never edit a golden vector by hand to make a test pass.
+- The library has no runtime dependency on Firebase, AppLovin, the Metica SDK, OkHttp or Ktor.
+- Keep the Unity log texts, event names, payload fields and storage keys unchanged.
+- Official Kotlin style, 4-space indent, braces on every `if`/`else`. `./gradlew lint` must pass.
 
 ## License
 

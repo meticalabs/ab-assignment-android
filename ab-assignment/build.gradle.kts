@@ -64,8 +64,7 @@ publishing {
             }
         }
     }
-    // Maven Central: add signing and the gradle-nexus publish plugin here, as in metica-android-sdk
-    // (ads/build.gradle.kts). Until then the library is consumed as source, through JitPack or publishToMavenLocal.
+    // Maven Central: add signing and the gradle-nexus publish plugin here. Until then the library is consumed as source, through JitPack or publishToMavenLocal.
 }
 
 fun configurePom(pom: MavenPom) = with(pom) {
