@@ -137,54 +137,84 @@ internal object DotNetDouble {
 }
 
 /**
- * System.Decimal arithmetic as AssignmentConfig.cs uses it: a 96-bit mantissa with a scale of at most 28, rounded half
- * to even when a value does not fit.
+ * System.Decimal arithmetic as AssignmentConfig.cs uses it on Mono: a 96-bit mantissa with a scale of at most 28.
+ * Same model as the iOS library's DotNetDecimal.
  */
 internal object DotNetDecimal {
+    private const val MAX_BUFFERED_DIGITS = 50
+    private const val MAX_PRECISION = 29
     private const val MAX_SCALE = 28
     private val MAX_MANTISSA: BigInteger = BigInteger.ONE.shiftLeft(96).subtract(BigInteger.ONE)
     private val MAX_VALUE: BigDecimal = BigDecimal(MAX_MANTISSA)
+    private val MULTIPLY_LIMIT = digits("7922816251426433759354395033")
+    private val MANTISSA_OVERFLOW = digits("79228162514264337593543950336")
+    private val MANTISSA_AFTER_OVERFLOW = digits("7922816251426433759354395034")
 
     /**
-     * decimal.TryParse(raw, NumberStyles.Float, InvariantCulture) for a JSON number literal. Null when the value is
-     * beyond decimal's range (decimal.TryParse returns false); values too small for decimal become zero.
+     * decimal.TryParse(raw, NumberStyles.Float, InvariantCulture) on Mono for a JSON number literal: Mono's
+     * NumberBufferToDecimal, which keeps at most 50 digits and rounds half to even judged from at most 20 more digits.
+     * Null when the value is beyond decimal's range; values too small for decimal become zero.
      */
     fun parse(raw: String): BigDecimal? {
-        val match = NUMBER.matchEntire(raw) ?: return null
-        val intDigits = match.groupValues[2]
-        val fracDigits = match.groupValues[3]
-        val expText = match.groupValues[4]
-        val negative = match.groupValues[1] == "-"
-        val digits = (intDigits + fracDigits).trimStart('0')
-        if (digits.isEmpty()) {
-            return BigDecimal.ZERO
+        var index = 0
+        val negative = raw.startsWith("-")
+        if (negative) {
+            index++
         }
-        // A huge exponent does not fit in a Long; it is clearly out of range in either direction.
-        var exponent: Long = 0
-        if (expText.isNotEmpty()) {
-            val parsed = expText.toLongOrNull()
-            if (parsed != null) {
-                exponent = parsed
-            } else if (expText.startsWith("-")) {
-                exponent = Long.MIN_VALUE / 4
-            } else {
-                exponent = Long.MAX_VALUE / 4
+        val buffer = ArrayList<Int>()
+        var scale = 0
+        var seenNonZero = false
+        var inFraction = false
+        while (index < raw.length && raw[index] != 'e' && raw[index] != 'E') {
+            val character = raw[index]
+            index++
+            if (character == '.') {
+                inFraction = true
+                continue
+            }
+            val digit = character - '0'
+            if (digit != 0 || seenNonZero) {
+                if (buffer.size < MAX_BUFFERED_DIGITS) {
+                    buffer.add(digit)
+                }
+                if (!inFraction) {
+                    scale++
+                }
+                seenNonZero = true
+            } else if (inFraction) {
+                scale--
             }
         }
-        // value = digits x 10^(exponent - fracDigits.length); the leading digit is at 10^(magnitude).
-        val pointShift = exponent - fracDigits.length
-        val magnitude = pointShift + digits.length - 1
-        if (magnitude > 28) {
-            return null
+        if (index < raw.length) {
+            index++
+            val negativeExponent = raw[index] == '-'
+            if (raw[index] == '-' || raw[index] == '+') {
+                index++
+            }
+            var exponent = 0
+            while (index < raw.length) {
+                exponent = exponent * 10 + (raw[index] - '0')
+                index++
+                if (exponent > 1000) {
+                    exponent = 9999
+                    break
+                }
+            }
+            if (negativeExponent) {
+                scale -= exponent
+            } else {
+                scale += exponent
+            }
         }
-        if (magnitude < -(MAX_SCALE + 1)) {
+        val mantissa = toMantissa(buffer, scale) ?: return null
+        if (mantissa.first.isEmpty()) {
             return BigDecimal.ZERO
         }
-        var value = BigDecimal(BigInteger(digits), (-pointShift).toInt())
+        var value = BigDecimal(BigInteger(mantissa.first.joinToString("")), mantissa.second)
         if (negative) {
             value = value.negate()
         }
-        return fit(value)
+        return value
     }
 
     /** decimal multiplication: the exact product, rounded to fit 96 bits. */
@@ -192,6 +222,93 @@ internal object DotNetDecimal {
 
     /** decimal.Truncate(value) != value. */
     fun hasFraction(value: BigDecimal): Boolean = value.signum() != 0 && value.stripTrailingZeros().scale() > 0
+
+    // The mantissa digits (no leading zero) and the scale, or null when out of range.
+    private fun toMantissa(buffer: List<Int>, pointScale: Int): Pair<List<Int>, Int>? {
+        if (buffer.isEmpty()) {
+            return Pair(emptyList(), 0)
+        }
+        var exponent = pointScale
+        if (exponent > MAX_PRECISION) {
+            return null
+        }
+        var mantissa: List<Int> = ArrayList()
+        var position = 0
+        while (exponent > 0 || (position < buffer.size && exponent > -MAX_SCALE)) {
+            val comparison = compare(mantissa, MULTIPLY_LIMIT)
+            var next = 0
+            if (position < buffer.size) {
+                next = buffer[position]
+            }
+            if (comparison > 0 || (comparison == 0 && next > 5)) {
+                break
+            }
+            if (position < buffer.size) {
+                position++
+            }
+            if (mantissa.isNotEmpty() || next != 0) {
+                mantissa = mantissa + next
+            }
+            exponent--
+        }
+        if (position < buffer.size && buffer[position] >= 5 && shouldRoundUp(buffer, position)) {
+            mantissa = increment(mantissa)
+            if (mantissa == MANTISSA_OVERFLOW) {
+                mantissa = MANTISSA_AFTER_OVERFLOW
+                exponent++
+            }
+        }
+        if (exponent > 0) {
+            return null
+        }
+        if (exponent <= -MAX_PRECISION) {
+            return Pair(emptyList(), 0)
+        }
+        return Pair(mantissa, -exponent)
+    }
+
+    // Half to even, judged from the previous digit and at most 20 more digits.
+    private fun shouldRoundUp(buffer: List<Int>, position: Int): Boolean {
+        val previousDigitIsEven = position == 0 || buffer[position - 1] % 2 == 0
+        if (buffer[position] != 5 || !previousDigitIsEven) {
+            return true
+        }
+        var index = position + 1
+        var remainingLookahead = 20
+        while (index < buffer.size && buffer[index] == 0 && remainingLookahead != 0) {
+            index++
+            remainingLookahead--
+        }
+        return index != buffer.size && remainingLookahead != 0
+    }
+
+    private fun increment(number: List<Int>): List<Int> {
+        val result = number.toMutableList()
+        var index = result.size - 1
+        while (index >= 0) {
+            if (result[index] < 9) {
+                result[index]++
+                return result
+            }
+            result[index] = 0
+            index--
+        }
+        return listOf(1) + result
+    }
+
+    private fun compare(lhs: List<Int>, rhs: List<Int>): Int {
+        if (lhs.size != rhs.size) {
+            return lhs.size.compareTo(rhs.size)
+        }
+        for (i in lhs.indices) {
+            if (lhs[i] != rhs[i]) {
+                return lhs[i].compareTo(rhs[i])
+            }
+        }
+        return 0
+    }
+
+    private fun digits(text: String): List<Int> = text.map { it - '0' }
 
     private fun fit(value: BigDecimal): BigDecimal? {
         var scale = minOf(maxOf(value.scale(), 0), MAX_SCALE)
@@ -208,8 +325,6 @@ internal object DotNetDecimal {
         }
         return rounded
     }
-
-    private val NUMBER = Regex("^(-?)([0-9]+)(?:\\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?$")
 }
 
 /** UTC calendar arithmetic on Unix epoch milliseconds (java.time needs API 26). */

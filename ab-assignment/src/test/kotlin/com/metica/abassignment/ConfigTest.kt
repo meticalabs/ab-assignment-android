@@ -176,6 +176,27 @@ class ConfigTest {
         assertEquals(5000, b.config!!.meticaPercentageBasisPoints)
     }
 
+    // Mono keeps at most 50 digits and rounds half to even past 29 significant digits, so the tail of these values is
+    // rounded away in Unity (recorded in the Unity editor, spec/ios-parity-fixture.json) and in iOS.
+    @Test
+    fun `percentage with more than 28 significant digits is rounded as on Mono`() {
+        val cases = mapOf(
+            "50.00000000000000000000000000050000000000000000000001" to 5000,
+            "50.0000000000000000000000000005" to 5000,
+            "50.000000000000000000000000000050000000000000000000000000000001" to 5000,
+        )
+        for ((percentage, basisPoints) in cases) {
+            val result = AssignmentConfig.tryParse(config(GAME + "50", percentage))
+            assertNotNull(percentage + ": " + result.error, result.config)
+            assertEquals(percentage, basisPoints, result.config!!.meticaPercentageBasisPoints)
+        }
+        val tooPrecise = AssignmentConfig.tryParse(config(GAME + "50", "0.00500000000000000000000000000000000000000001"))
+        assertEquals(
+            "metica_percentage 0.00500000000000000000000000000000000000000001 has more than two decimals",
+            tooPrecise.error
+        )
+    }
+
     // Unity: ConfigTests.PublicValidatorMatchesInternalRules
     @Test
     fun `public validator matches internal rules`() {
