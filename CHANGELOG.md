@@ -2,12 +2,12 @@
 
 ## [1.0.0] - 2026-12-16
 
-First public release: a Kotlin port of AB Assignment for Unity, with behaviour parity with ab-assignment-unity 2.3.0
-plus the fixes listed below. Same Firebase parameter, bucketing, decision rules, events (byte-identical payloads and
-request bodies), delivery, retries, host fallback, custom domain rules and storage keys. Checked against golden vectors
-generated from the Unity C# code at commit 816b846 (ab-assignment-unity PR #10, which includes PR #8 and PR #9) on the
-Mono of the Unity editor, and against the iOS parity fixture recorded in the Unity editor from the same commit
-(`spec/`).
+First public release: a Kotlin port of AB Assignment for Unity, with behaviour parity with ab-assignment-unity 2.4.0
+(the changes since Unity 2.3.0 are listed below). Same Firebase parameter, bucketing, decision rules, events
+(byte-identical payloads and request bodies), delivery, retries, host fallback, custom domain rules and storage keys.
+Checked against golden vectors generated from the Unity C# code at commit 816b846 (ab-assignment-unity PR #10, which
+includes PR #8 and PR #9) on the Mono of the Unity editor, and against the iOS parity fixture recorded in the Unity
+editor from the same commit (`spec/`).
 
 Install through JitPack: `com.github.meticalabs:ab-assignment-android:1.0.0` (or `com.metica:ab-assignment:1.0.0`
 from source). Requires Android 5.0 (API 21) or later.
