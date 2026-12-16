@@ -911,7 +911,7 @@ internal class AssignmentEngine(
         e.eventId = UUID.randomUUID().toString()
         e.eventTimeMs = clock.utcNowMs
         e.userId = userId
-        // 0.1.0 cut errors at 256 characters; ingestion would accept a longer string and drop it later.
+        // Unity 0.1.0 cut errors at 256 characters; ingestion would accept a longer string and drop it later.
         EventValidation.capStrings(e.payload)
     }
 

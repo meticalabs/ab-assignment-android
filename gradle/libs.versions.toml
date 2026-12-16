@@ -1,5 +1,5 @@
 [versions]
-libraryVersionName = "0.1.0"
+libraryVersionName = "1.0.0"
 libraryArtifactId = "ab-assignment"
 libraryGroupId = "com.metica"
 minSdk = "21"

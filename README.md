@@ -48,17 +48,17 @@ Then add the dependency to your app module:
 
 ```kotlin
 dependencies {
-    implementation("com.github.meticalabs:ab-assignment-android:0.1.0")
+    implementation("com.github.meticalabs:ab-assignment-android:1.0.0")
 }
 ```
 
-`0.1.0` is a release tag of this repository and pins the version. To update later, change the tag.
+`1.0.0` is a release tag of this repository and pins the version. To update later, change the tag.
 
-Other ways, all from source. They use the library's own coordinates, `com.metica:ab-assignment:0.1.0`:
+Other ways, all from source. They use the library's own coordinates, `com.metica:ab-assignment:1.0.0`:
 
-**Maven local.** Run `./gradlew :ab-assignment:publishToMavenLocal` in a checkout of this repository, then add `mavenLocal()` to your repositories and depend on `com.metica:ab-assignment:0.1.0`.
+**Maven local.** Run `./gradlew :ab-assignment:publishToMavenLocal` in a checkout of this repository, then add `mavenLocal()` to your repositories and depend on `com.metica:ab-assignment:1.0.0`.
 
-**Gradle composite build.** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts` with `includeBuild("../ab-assignment-android")`. Then depend on `com.metica:ab-assignment:0.1.0` as if it were published; Gradle builds it from source.
+**Gradle composite build.** Check the repository out next to your app (or add it as a git submodule) and include its build in your `settings.gradle.kts` with `includeBuild("../ab-assignment-android")`. Then depend on `com.metica:ab-assignment:1.0.0` as if it were published; Gradle builds it from source.
 
 **Module copy.** Copying `ab-assignment/` into your project also works, but its build file reads versions from this repository's `gradle/libs.versions.toml`; add those entries to your own catalog. The composite build avoids that.
 
@@ -81,7 +81,7 @@ This is the same parameter as in the Unity package, so a game on both engines us
 | `enabled` | `true`. Set it to `false` to stop Metica ads (see [kill switch](#5-kill-switch-and-later-changes)). |
 | `bucketing_experiment_id` | Optional; leave it out for a new test. Only for a percentage change that keeps players in their group (see [later changes](#5-kill-switch-and-later-changes)): the id of the earlier experiment whose buckets this one keeps. Same format as `experiment_id`; its last part is not compared with `metica_percentage`. |
 
-A value that breaks a rule is ignored by the device, which keeps its last valid value. One exception: a malformed `bucketing_experiment_id` is rejected only by builds that read the field (this library from 0.1.0, Unity 2.4.0 or later); Unity 2.3.0 and earlier ignore the field and accept the value.
+A value that breaks a rule is ignored by the device, which keeps its last valid value. One exception: a malformed `bucketing_experiment_id` is rejected only by builds that read the field (this library from 1.0.0, Unity 2.4.0 or later); Unity 2.3.0 and earlier ignore the field and accept the value.
 
 To set the value, use the command-line tool in the Unity repository, [`tools/ab_assignment.mjs`](https://github.com/meticalabs/ab-assignment-unity/tree/main/tools) (Node 18.3 or later, Firebase Remote Config Admin role). It builds the value, checks it, shows what will change and asks before it publishes; `get`, `disable` and `enable` cover the rest. Its README has the credentials and all options. You can also add the parameter in the Firebase console: data type JSON, the value above as default value, **Use in-app default** unchecked, no conditions.
 
@@ -323,7 +323,7 @@ To force a route while testing (debuggable builds only), call `ABAssignment.setD
 | Stop Metica ads for everyone | Publish the same value with `"enabled": false`, or `node ab_assignment.mjs disable --project <id>` |
 | Turn Metica ads back on | Publish the same value with `"enabled": true`, or `node ab_assignment.mjs enable --project <id>` |
 | Change the percentage and split all players again | Publish a new `experiment_id` with today's date and the new percentage (with the tool: `set ... --new-experiment`). |
-| Change the percentage and keep players in their group | Publish a new `experiment_id` with today's date and the new percentage, plus `"bucketing_experiment_id"` set to the published value's `bucketing_experiment_id`, or to the published `experiment_id` if the value has none (first change) (with the tool: `set ... --ramp`). A higher percentage only moves Baseline players to Metica. Players on a build whose library ignores the field (Unity 2.3.0 and earlier, or an Android or iOS build from before 0.1.0) are split again. |
+| Change the percentage and keep players in their group | Publish a new `experiment_id` with today's date and the new percentage, plus `"bucketing_experiment_id"` set to the published value's `bucketing_experiment_id`, or to the published `experiment_id` if the value has none (first change) (with the tool: `set ... --ramp`). A higher percentage only moves Baseline players to Metica. Players on a build whose library ignores the field (Unity 2.3.0 and earlier, or an Android or iOS build from before 1.0.0) are split again. |
 
 - With `enabled: false` every device runs your own ad code. Groups and labels stay the same, so the data stays comparable.
 - A new value applies on the device's next launch (or in the current session, if it arrives before ads start). Expect a few days until all active players have it.
@@ -482,7 +482,7 @@ Build and test with JDK 17:
 ```bash
 ./gradlew build test lint                      # everything
 ./gradlew :ab-assignment:testDebugUnitTest     # library tests
-./gradlew :ab-assignment:publishToMavenLocal   # com.metica:ab-assignment:0.1.0 in ~/.m2
+./gradlew :ab-assignment:publishToMavenLocal   # com.metica:ab-assignment:1.0.0 in ~/.m2
 ./gradlew :sample:assembleDebug
 ```
 
