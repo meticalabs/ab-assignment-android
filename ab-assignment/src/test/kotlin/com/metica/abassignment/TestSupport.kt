@@ -254,9 +254,19 @@ internal abstract class AssignmentTestBase {
             return "{\"experiment_id\":\"$experimentId\",\"metica_percentage\":$percentage,\"enabled\":$enabledText}"
         }
 
-        fun rampConfig(experimentId: String, percentage: String, bucketingExperimentId: String): String =
-            "{\"experiment_id\":\"$experimentId\",\"metica_percentage\":$percentage,\"enabled\":true," +
+        fun rampConfig(
+            experimentId: String,
+            percentage: String,
+            bucketingExperimentId: String,
+            enabled: Boolean = true,
+        ): String {
+            var enabledText = "false"
+            if (enabled) {
+                enabledText = "true"
+            }
+            return "{\"experiment_id\":\"$experimentId\",\"metica_percentage\":$percentage,\"enabled\":$enabledText," +
                 "\"bucketing_experiment_id\":\"$bucketingExperimentId\"}"
+        }
 
         fun configA(enabled: Boolean = true): String = config(EXPERIMENT_A, "50", enabled)
 
