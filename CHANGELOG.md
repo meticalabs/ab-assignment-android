@@ -43,7 +43,7 @@ Differences that come from the platform:
 - A failed SharedPreferences write (`commit()` returns false) is logged as an error; the next write tries again and the
   session keeps the values in memory. Unity's `PlayerPrefs.Save` reports no result.
 
-Fixes ported from ab-assignment-unity PR #9 (merged; part of Unity 2.4.0, not released yet), with the same log texts:
+Fixes ported from ab-assignment-unity PR #9 (merged; part of Unity 2.4.0), with the same log texts:
 
 - The library's own assignment and request log lines no longer contain the generated user id, the provider user id, a
   game-supplied id or a request body, in any build. Exception and transport error texts are logged as received. The
@@ -58,7 +58,7 @@ Fixes ported from ab-assignment-unity PR #9 (merged; part of Unity 2.4.0, not re
   source. Before, the value was cut at 200 characters with `...[truncated]`, which could send a partial id.
 
 Keep each device's bucket across a percentage change (ramp), as in ab-assignment-unity
-[PR #8](https://github.com/meticalabs/ab-assignment-unity/pull/8) (Unity 2.4.0, not released yet):
+[PR #8](https://github.com/meticalabs/ab-assignment-unity/pull/8) (Unity 2.4.0):
 
 - The optional `bucketing_experiment_id` field of `metica_assignment` salts the bucket in place of `experiment_id`, so
   a new `experiment_id` with a new percentage keeps every device's bucket and only devices between the old and the new
@@ -69,7 +69,7 @@ Keep each device's bucket across a percentage change (ramp), as in ab-assignment
 - Unity 2.3.0 and earlier ignore the field and split every device again under the new `experiment_id`.
 
 Parity follow-ups, as in ab-assignment-unity [PR #10](https://github.com/meticalabs/ab-assignment-unity/pull/10)
-(Unity 2.4.0, not released yet). Android now matches Unity on Mono, the runtime of the Unity editor and of Mono player
+(Unity 2.4.0). Android now matches Unity on Mono, the runtime of the Unity editor and of Mono player
 builds:
 
 - Custom domains are checked with Mono's URI rules, so unusual hosts and schemes are accepted or rejected as in Unity,
