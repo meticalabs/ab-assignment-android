@@ -38,7 +38,8 @@ internal class EventQueue(private val store: KeyValueStore) {
     /**
      * Loads events left over from earlier sessions. [completeOldEvent] fills in the id, time and user of an event
      * stored by Unity 0.1.0, which kept only the name and payload. The device fields stored by Unity 1.0.0 ("env") are
-     * ignored, so those events are sent without them.
+     * ignored, so those events are sent without them. An event that is unreadable or cannot be sent is dropped with a
+     * warning, and the stored queue is written again at once without it.
      */
     fun load(completeOldEvent: (QueuedEvent) -> Unit) {
         events.clear()
@@ -59,17 +60,19 @@ internal class EventQueue(private val store: KeyValueStore) {
             store.deleteKey(STORE_KEY)
             return
         }
-        var completed = false
+        var changed = false
         for (item in items) {
             val entry = item as? Map<*, *>
             val eventName = entry?.get(NAME_FIELD) as? String
             val fields = entry?.get(PAYLOAD_FIELD) as? Map<*, *>
             if (entry == null || eventName == null || fields == null) {
                 AssignmentLog.warning("Dropped an unreadable stored event.")
+                changed = true
                 continue
             }
             if (!canBeSent(fields)) {
                 AssignmentLog.warning("Dropped a stored event that cannot be sent: " + eventName + ".")
+                changed = true
                 continue
             }
             val e = QueuedEvent(eventName, toValues(fields))
@@ -82,7 +85,7 @@ internal class EventQueue(private val store: KeyValueStore) {
                 e.userId = userId
             } else {
                 completeOldEvent(e)
-                completed = true
+                changed = true
             }
             val appVersion = entry[APP_VERSION_FIELD] as? String
             if (appVersion != null) {
@@ -90,7 +93,7 @@ internal class EventQueue(private val store: KeyValueStore) {
             }
             events.add(e)
         }
-        if (completed) {
+        if (changed) {
             persist()
         }
     }

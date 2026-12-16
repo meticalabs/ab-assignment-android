@@ -531,9 +531,47 @@ internal class IngestTest : AssignmentTestBase() {
         assertTrue(sent.endsWith(EventValidation.TRUNCATION_SUFFIX))
     }
 
-    // Android only: the library never stores a number inside a nested object or array; one in edited or damaged storage
-    // cannot be written to the request body (Unity sends it as {"Raw":"1"}, iOS as 1). The event is dropped, the others
-    // are sent, and nothing throws out of initialize.
+    // Unity: IngestTests.StoredEventsThatCannotBeSentAreDroppedAndRemovedAtOnce
+    @Test
+    fun `stored events that cannot be sent are dropped and removed at once`() {
+        store.values[EventQueue.STORE_KEY] =
+            "[{\"name\":\"upliftAssignment\",\"payload\":{\"experiment_id\":\"e\",\"x\":{\"y\":1}}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000001\",\"time\":1792144800000,\"user\":\"user-0\"}," +
+            "{\"name\":\"upliftConfigFetch\",\"payload\":{\"fetch_status\":\"timeout\",\"x\":[1]}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000002\",\"time\":1792144800000,\"user\":\"user-0\"}," +
+            "{\"name\":\"upliftConfigFetch\",\"payload\":{\"fetch_status\":\"timeout\",\"fetch_latency_ms\":1e400}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000003\",\"time\":1792144800000,\"user\":\"user-0\"}," +
+            "{\"name\":\"upliftConfigFetch\",\"payload\":{\"fetch_status\":\"timeout\",\"x\":{\"y\":\"text\"}}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000004\",\"time\":1792144800000,\"user\":\"user-0\"}," +
+            "{\"name\":\"upliftConfigFetch\",\"payload\":{\"fetch_status\":\"success\"}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000005\",\"time\":1e400,\"user\":\"user-0\"}]"
+        setUserId("user-0")
+        transport.autoStatus = null
+        newProcess()
+        assertEquals(
+            listOf(
+                "[ABAssignment] Dropped a stored event that cannot be sent: upliftAssignment.",
+                "[ABAssignment] Dropped a stored event that cannot be sent: upliftConfigFetch.",
+                "[ABAssignment] Dropped a stored event that cannot be sent: upliftConfigFetch.",
+            ),
+            warnings
+        )
+        assertTrue(errors.isEmpty())
+        val stored = storedQueue()
+        assertEquals("the dropped events are removed from storage before anything is sent", 2, stored.size)
+        val kept = stored[0] as Map<*, *>
+        assertEquals("a nested object without numbers is kept", "00000000-0000-4000-8000-000000000004", kept["id"])
+        val completed = stored[1] as Map<*, *>
+        assertNotEquals(
+            "a time outside the long range is completed like an event from 0.1.0",
+            "00000000-0000-4000-8000-000000000005",
+            completed["id"]
+        )
+        assertEquals("user-0", completed["user"])
+    }
+
+    // Without an event to complete, the drop alone rewrites the stored queue. The event that can be sent is then sent,
+    // and nothing throws out of initialize.
     @Test
     fun `a stored event with a nested number is dropped`() {
         store.values[EventQueue.STORE_KEY] =
@@ -544,6 +582,7 @@ internal class IngestTest : AssignmentTestBase() {
             "{\"name\":\"upliftConfigFetch\",\"payload\":{\"fetch_status\":\"timeout\",\"x\":{\"y\":\"text\"}}," +
             "\"id\":\"00000000-0000-4000-8000-000000000003\",\"time\":1792144800000,\"user\":\"user-0\"}]"
         setUserId("user-0")
+        transport.autoStatus = null
         newProcess()
         assertEquals(
             listOf(
@@ -552,6 +591,12 @@ internal class IngestTest : AssignmentTestBase() {
             ),
             warnings
         )
+        assertEquals(
+            "the dropped events are removed from storage before anything is sent",
+            listOf("00000000-0000-4000-8000-000000000003"),
+            storedQueue().map { (it as Map<*, *>)["id"] }
+        )
+        transport.last.answer(202)
         assertEquals(
             "a nested object without numbers is still sent",
             listOf("00000000-0000-4000-8000-000000000003"),
