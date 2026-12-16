@@ -236,6 +236,29 @@ class ConfigTest {
         assertEquals(12.5, (fields["d"] as JsonNumber).toLongOrDouble())
     }
 
+    // Values where Mono's double.Parse gives a different double than the JVM parser. The expected values come from
+    // Unity 816b846 run on the Unity editor's Mono. Stored numbers are read with Mono's parser, and ToString("R")
+    // checks its 15-digit text with that parser.
+    @Test
+    fun `doubles are read and written as Mono does`() {
+        val monoBitsByLiteral = listOf(
+            "5654750759e-300" to 264646980806064968L,
+            "-7.05E-253" to -8388890210974063231L,
+            "7147407950385044.500338808" to 4844013407746297748L,
+        )
+        for ((literal, bits) in monoBitsByLiteral) {
+            val value = JsonNumber(literal).toLongOrDouble() as Double
+            assertEquals(literal, bits, java.lang.Double.doubleToRawLongBits(value))
+        }
+        val monoTextByBits = listOf(
+            -4601486721417831523L to "-10.117590999999999",
+            4527410730737700473L to "4.9099999999999996E-06",
+        )
+        for ((bits, text) in monoTextByBits) {
+            assertEquals(text, DotNetDouble.roundTripText(java.lang.Double.longBitsToDouble(bits)))
+        }
+    }
+
     private companion object {
         const val GAME = "studio_mygame-20261016-"
     }
