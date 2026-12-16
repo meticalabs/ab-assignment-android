@@ -233,8 +233,9 @@ public object ABAssignment {
     }
 
     /**
-     * Debuggable builds only: forces the route (not the group or label) from the next session. Null clears it. Ignored
-     * in release builds.
+     * Debuggable builds only: forces the route (not the group or label) the next time the group is decided: from the
+     * next launch, or in this session if the group is not decided yet. Null clears it, with the same timing. Ignored in
+     * release builds.
      */
     @JvmStatic
     public fun setDebugOverride(group: Group?) {
