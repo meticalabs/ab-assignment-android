@@ -15,6 +15,9 @@ internal class FakeStore : KeyValueStore {
     /** Reading this key throws, to simulate a storage failure. */
     var throwOnKey: String? = null
 
+    /** Writing this key throws, to simulate a failed save. */
+    var throwOnWriteKey: String? = null
+
     override fun getString(key: String): String? {
         checkThread()
         if (key == throwOnKey) {
@@ -25,6 +28,9 @@ internal class FakeStore : KeyValueStore {
 
     override fun setString(key: String, value: String) {
         checkThread()
+        if (key == throwOnWriteKey) {
+            throw IllegalStateException("storage failure")
+        }
         values[key] = value
     }
 
@@ -33,8 +39,9 @@ internal class FakeStore : KeyValueStore {
         values.remove(key)
     }
 
-    override fun save() {
+    override fun save(): Boolean {
         checkThread()
+        return true
     }
 
     private fun checkThread() {
@@ -132,6 +139,7 @@ internal abstract class AssignmentTestBase {
     protected var appVersion: String? = VERSION
     protected lateinit var errors: MutableList<String>
     protected lateinit var warnings: MutableList<String>
+    protected lateinit var infos: MutableList<String>
     private var previousHandler: ((LogLevel, String) -> Unit)? = null
 
     @Before
@@ -144,15 +152,19 @@ internal abstract class AssignmentTestBase {
         appVersion = VERSION
         errors = ArrayList()
         warnings = ArrayList()
+        infos = ArrayList()
         previousHandler = AssignmentLog.handler
         val errorList = errors
         val warningList = warnings
+        val infoList = infos
         AssignmentLog.handler = { level, message ->
             synchronized(errorList) {
                 if (level == LogLevel.ERROR) {
                     errorList.add(message)
                 } else if (level == LogLevel.WARNING) {
                     warningList.add(message)
+                } else {
+                    infoList.add(message)
                 }
             }
         }

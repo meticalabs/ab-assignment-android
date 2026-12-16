@@ -33,3 +33,19 @@ Differences that come from the platform:
 - Error texts that name an exception type use the Java type name and an empty text when the exception has no message
   (for example in the `error` of an `unassigned_error` row).
 - Enum arguments cannot hold values outside the enum, so the Unity checks for such values have no equivalent.
+- A failed SharedPreferences write (`commit()` returns false) is logged as an error; the next write tries again and the
+  session keeps the values in memory. Unity's `PlayerPrefs.Save` reports no result.
+
+Fixes ported from ab-assignment-unity PR #9 (head de6f36e, not released yet), with the same log texts:
+
+- The library's own assignment and request log lines no longer contain the generated user id, the provider user id, a
+  game-supplied id or a request body, in any build. Exception and transport error texts are logged as received. The
+  group and client-assignment lines leave the ids out, and the per-request line in debuggable builds shows the host,
+  the number of events and their names.
+- A Firebase value that arrives after the group is decided and cannot be saved is no longer logged as cached.
+- A valid Firebase value decides the session even when caching it throws; the failure is logged as an error. Before,
+  the exception left the value unused, so a kill switch received before the group was needed did not apply.
+- If reading the stored event queue throws at session start, the session does not write the queue, so the stored
+  events are kept for a later session. This session's events are still sent but not stored.
+- `custom_user_ids` never cuts an id: pairs that do not fit in 200 characters are left out whole, with one error per
+  source. Before, the value was cut at 200 characters with `...[truncated]`, which could send a partial id.

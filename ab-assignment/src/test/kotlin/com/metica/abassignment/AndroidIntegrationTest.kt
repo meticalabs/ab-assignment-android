@@ -19,6 +19,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.File
 import java.time.Duration
 import kotlin.concurrent.thread
 
@@ -28,6 +29,7 @@ import kotlin.concurrent.thread
 internal class AndroidIntegrationTest {
     private lateinit var context: Context
     private val errors = ArrayList<String>()
+    private val infos = ArrayList<String>()
     private var previousHandler: ((LogLevel, String) -> Unit)? = null
 
     @Before
@@ -39,6 +41,10 @@ internal class AndroidIntegrationTest {
             if (level == LogLevel.ERROR) {
                 synchronized(errors) {
                     errors.add(message)
+                }
+            } else if (level == LogLevel.INFO) {
+                synchronized(infos) {
+                    infos.add(message)
                 }
             }
         }
@@ -85,6 +91,91 @@ internal class AndroidIntegrationTest {
         assertEquals(AssignmentResult.SOURCE_CACHED_REMOTE, next.configSource)
         assertFalse(next.isNewAssignment)
         assertNotEquals(decided.sessionId, next.sessionId)
+    }
+
+    // API 21 is the minSdk. Up to API 25 SharedPreferences skips a commit that changes nothing when the file exists.
+    @Test
+    @Config(sdk = [21, 34])
+    fun `a failed storage write is logged, the session keeps working and the next save writes it`() {
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+        val prefsFile = File(prefsDir, SharedPreferencesStore.FILE_NAME + ".xml")
+        assertTrue("the file exists before the failed write", prefsFile.exists())
+        val first = engine()
+        val userId: String
+        // A read-only directory stands in for a full or broken disk.
+        assertTrue(prefsDir.setWritable(false))
+        try {
+            userId = first.userIdOrNull!!
+            first.reportRemoteConfig(RemoteConfigStatus.SUCCESS, AssignmentTestBase.configA(enabled = false), null)
+            val decided = first.ensureAssigned()!!
+            assertEquals(userId, decided.userId)
+            assertEquals(AssignmentResult.SOURCE_REMOTE_THIS_SESSION, decided.configSource)
+            assertFalse("the kill switch applies in this session", decided.runMetica)
+            assertFalse(prefsFile.exists() && prefsFile.readText().contains(userId))
+        } finally {
+            prefsDir.setWritable(true)
+        }
+        assertTrue(errors.isNotEmpty())
+        assertTrue(errors.toString(), errors.all { it.contains("Could not write to storage") })
+
+        errors.clear()
+        first.setConsentStatus(ConsentStatus.GRANTED)
+        assertTrue(errors.isEmpty())
+        val onDisk = prefsFile.readText()
+        assertTrue("the next save writes the earlier values", onDisk.contains(userId))
+        assertTrue(onDisk.contains(AssignmentEngine.CONFIG_KEY))
+        assertTrue(onDisk.contains(EventQueue.STORE_KEY))
+    }
+
+    @Test
+    @Config(sdk = [21, 34])
+    fun `a failed shared preferences save after the group is decided is not logged as cached`() {
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+        val prefsFile = File(prefsDir, SharedPreferencesStore.FILE_NAME + ".xml")
+        val first = engine()
+        first.reportRemoteConfig(RemoteConfigStatus.SUCCESS, AssignmentTestBase.configA(), null)
+        val decided = first.ensureAssigned()!!
+        val onDisk = prefsFile.readText()
+        assertTrue(onDisk.contains(AssignmentEngine.CONFIG_KEY))
+        errors.clear()
+        infos.clear()
+        // A read-only directory stands in for a full or broken disk.
+        assertTrue(prefsDir.setWritable(false))
+        try {
+            first.reportRemoteConfig(RemoteConfigStatus.SUCCESS, AssignmentTestBase.configA(enabled = false), null)
+        } finally {
+            prefsDir.setWritable(true)
+        }
+        assertTrue(errors.toString(), errors.any { it.contains("Could not write to storage") })
+        assertFalse("nothing was cached", infos.any { it.contains("Cached remote config") })
+        assertEquals(onDisk, prefsFile.readText())
+        assertEquals("the group stays fixed for the session", decided.runMetica, first.ensureAssigned()!!.runMetica)
+    }
+
+    @Test
+    @Config(sdk = [21, 34])
+    fun `a failed write is reported until a later change is written`() {
+        val prefsDir = File(context.applicationInfo.dataDir, "shared_prefs")
+        val prefsFile = File(prefsDir, SharedPreferencesStore.FILE_NAME + ".xml")
+        val store = SharedPreferencesStore { context }
+        assertTrue(prefsDir.setWritable(false))
+        try {
+            store.setString("first", "1")
+            assertFalse(store.save())
+        } finally {
+            prefsDir.setWritable(true)
+        }
+        assertEquals("the value is readable in this session", "1", store.getString("first"))
+
+        store.setString("first", "1")
+        assertFalse("writing the same value again writes nothing", store.save())
+        assertFalse(prefsFile.readText().contains("first"))
+
+        store.setString("second", "2")
+        assertTrue(store.save())
+        val onDisk = prefsFile.readText()
+        assertTrue("the next change writes the earlier value", onDisk.contains("first"))
+        assertTrue(onDisk.contains("second"))
     }
 
     @Test
