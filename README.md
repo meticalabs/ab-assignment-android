@@ -9,7 +9,7 @@ You set the split in one Firebase Remote Config parameter. The library decides t
 
 The library has no dependency on Firebase, AppLovin MAX or the Metica SDK. Your app keeps calling those itself; the library only tells it which route to take.
 
-This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0 with `bucketing_experiment_id` ([PR #8](https://github.com/meticalabs/ab-assignment-unity/pull/8), commit 3350159). It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
+This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0 with `bucketing_experiment_id` ([PR #8](https://github.com/meticalabs/ab-assignment-unity/pull/8), commit 3350159). It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). This port checks itself against the golden vectors in [`spec/`](spec/), generated from the Unity C# code on .NET 8. The iOS port has its own fixture, recorded in the Unity editor ([`ParityFixture/`](https://github.com/meticalabs/ab-assignment-ios/tree/main/ParityFixture)).
 
 AB Assignment is built and maintained by Metica. Metica's documentation: [AB Assignment library](https://docs.metica.com/api/ab-assignment-library).
 
@@ -473,7 +473,7 @@ Moving a Unity game to this library: the Unity package keeps the same keys in Un
 ```
 ab-assignment/          the library (com.metica:ab-assignment)
 sample/                 sample app (Firebase Remote Config, simulated ad SDKs)
-spec/                   shared golden vectors and how they were generated
+spec/                   golden vectors and how they were generated
 gradle/libs.versions.toml  versions
 ```
 
@@ -488,7 +488,7 @@ Build and test with JDK 17:
 
 The sample builds without Firebase configuration. To fetch a real value, put your `google-services.json` in `sample/` (it is git-ignored); the Google services plugin is applied only when that file exists.
 
-The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which run the same JSON files as the iOS port.
+The tests are a port of the Unity package's EditMode tests plus the golden-vector tests, which replay the JSON files in `spec/`.
 
 Rules for changes:
 
