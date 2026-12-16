@@ -34,8 +34,9 @@ android {
         unitTests.isReturnDefaultValues = true
         unitTests.all { it.maxHeapSize = "2g" }
     }
-    // The shared golden vectors (spec/golden-vectors) are test resources, so the tests read the same files as the
-    // iOS port.
+    // spec/ is a test resource folder: the golden vectors (spec/golden-vectors), generated from Unity commit 816b846
+    // (head of ab-assignment-unity PR #10, kept on main by a merge-commit merge), and a byte copy of the iOS parity
+    // fixture (spec/ios-parity-fixture.json) from the same commit.
     sourceSets.getByName("test").resources.srcDir(rootProject.file("spec"))
     // The scratch folder of spec/generate.sh holds a Unity project, not test data.
     sourceSets.getByName("test").resources.exclude(".generator-work/**")
