@@ -54,6 +54,8 @@ dependencies {
 
 `1.0.0` is a release tag of this repository and pins the version. To update later, change the tag.
 
+Minimum Kotlin version: 2.1. The library is built with Kotlin 2.1.21 and depends on `kotlin-stdlib` 2.1.21, so a Kotlin app must compile with Kotlin 2.1 or later. Older Kotlin compilers are not tested.
+
 Other ways, all from source. They use the library's own coordinates, `com.metica:ab-assignment:1.0.0`:
 
 **Maven local.** Run `./gradlew :ab-assignment:publishToMavenLocal` in a checkout of this repository, then add `mavenLocal()` to your repositories and depend on `com.metica:ab-assignment:1.0.0`.
@@ -62,7 +64,7 @@ Other ways, all from source. They use the library's own coordinates, `com.metica
 
 **Module copy.** Copying `ab-assignment/` into your project also works, but its build file reads versions from this repository's `gradle/libs.versions.toml`; add those entries to your own catalog. The composite build avoids that.
 
-The library adds `INTERNET` to your manifest and registers one [androidx.startup](https://developer.android.com/topic/libraries/app-startup) initializer (see [App start](#31-app-start)). Its runtime dependencies are `kotlin-stdlib`, `androidx.lifecycle:lifecycle-process` 2.6.2 and `androidx.startup:startup-runtime` 1.1.1.
+The library adds `INTERNET` to your manifest and registers one [androidx.startup](https://developer.android.com/topic/libraries/app-startup) initializer (see [App start](#31-app-start)). Its runtime dependencies are `kotlin-stdlib` 2.1.21, `androidx.lifecycle:lifecycle-process` 2.6.2 and `androidx.startup:startup-runtime` 1.1.1.
 
 ---
 
