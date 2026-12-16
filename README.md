@@ -9,7 +9,7 @@ You set the split in one Firebase Remote Config parameter. The library decides t
 
 The library has no dependency on Firebase, AppLovin MAX or the Metica SDK. Your app keeps calling those itself; the library only tells it which route to take.
 
-This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0 with `bucketing_experiment_id` (commit 02362ca). It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
+This is the native Android (Kotlin) port of [AB Assignment for Unity](https://github.com/meticalabs/ab-assignment-unity) 2.3.0 with `bucketing_experiment_id` ([PR #8](https://github.com/meticalabs/ab-assignment-unity/pull/8), commit 3350159). It behaves the same: the same Firebase value, the same groups for the same user id, and the same events. An iOS port is in [ab-assignment-ios](https://github.com/meticalabs/ab-assignment-ios). Both ports check themselves against the shared test vectors in [`spec/`](spec/).
 
 AB Assignment is built and maintained by Metica. Metica's documentation: [AB Assignment library](https://docs.metica.com/api/ab-assignment-library).
 
@@ -81,7 +81,7 @@ This is the same parameter as in the Unity package, so a game on both engines us
 | `enabled` | `true`. Set it to `false` to stop Metica ads (see [kill switch](#5-kill-switch-and-later-changes)). |
 | `bucketing_experiment_id` | Optional; leave it out for a new test. Only for a percentage change that keeps players in their group (see [later changes](#5-kill-switch-and-later-changes)): the id of the earlier experiment whose buckets this one keeps. Same format as `experiment_id`; its last part is not compared with `metica_percentage`. |
 
-A value that breaks a rule is ignored by every device, which keeps its last valid value.
+A value that breaks a rule is ignored by the device, which keeps its last valid value. One exception: a malformed `bucketing_experiment_id` is rejected only by builds that read the field (this library from 0.1.0, Unity 2.4.0 or later); Unity 2.3.0 and earlier ignore the field and accept the value.
 
 To set the value, use the command-line tool in the Unity repository, [`tools/ab_assignment.mjs`](https://github.com/meticalabs/ab-assignment-unity/tree/main/tools) (Node 18.3 or later, Firebase Remote Config Admin role). It builds the value, checks it, shows what will change and asks before it publishes; `get`, `disable` and `enable` cover the rest. Its README has the credentials and all options. You can also add the parameter in the Firebase console: data type JSON, the value above as default value, **Use in-app default** unchecked, no conditions.
 
@@ -323,7 +323,7 @@ To force a route while testing (debuggable builds only), call `ABAssignment.setD
 | Stop Metica ads for everyone | Publish the same value with `"enabled": false`, or `node ab_assignment.mjs disable --project <id>` |
 | Turn Metica ads back on | Publish the same value with `"enabled": true`, or `node ab_assignment.mjs enable --project <id>` |
 | Change the percentage and split all players again | Publish a new `experiment_id` with today's date and the new percentage (with the tool: `set ... --new-experiment`). |
-| Change the percentage and keep players in their group | Publish a new `experiment_id` with today's date and the new percentage, plus `"bucketing_experiment_id"` set to the published value's `bucketing_experiment_id`, or to the published `experiment_id` if the value has none (first change) (with the tool: `set ... --ramp`). A higher percentage only moves Baseline players to Metica. Players on a build whose library ignores the field (Unity 2.3.0 and earlier) are split again. |
+| Change the percentage and keep players in their group | Publish a new `experiment_id` with today's date and the new percentage, plus `"bucketing_experiment_id"` set to the published value's `bucketing_experiment_id`, or to the published `experiment_id` if the value has none (first change) (with the tool: `set ... --ramp`). A higher percentage only moves Baseline players to Metica. Players on a build whose library ignores the field (Unity 2.3.0 and earlier, or an Android or iOS build from before 0.1.0) are split again. |
 
 - With `enabled: false` every device runs your own ad code. Groups and labels stay the same, so the data stays comparable.
 - A new value applies on the device's next launch (or in the current session, if it arrives before ads start). Expect a few days until all active players have it.

@@ -52,3 +52,14 @@ Fixes ported from ab-assignment-unity PR #9 (head de6f36e, not released yet), wi
   events are kept for a later session. This session's events are still sent but not stored.
 - `custom_user_ids` never cuts an id: pairs that do not fit in 200 characters are left out whole, with one error per
   source. Before, the value was cut at 200 characters with `...[truncated]`, which could send a partial id.
+
+Keep each device's bucket across a percentage change (ramp), as in ab-assignment-unity
+[PR #8](https://github.com/meticalabs/ab-assignment-unity/pull/8) (Unity 2.4.0, not released yet):
+
+- The optional `bucketing_experiment_id` field of `metica_assignment` salts the bucket in place of `experiment_id`, so
+  a new `experiment_id` with a new percentage keeps every device's bucket and only devices between the old and the new
+  share change group. Absent means the salt is `experiment_id`. A value whose field is not a string or does not follow
+  the `experiment_id` format is rejected, with the same error texts as Unity.
+- `upliftAssignment` carries `bucketing_experiment_id` (string) and `bucket` (long, 0 to 9999) after
+  `metica_percentage`, for assigned sessions that are not client-managed.
+- Unity 2.3.0 and earlier ignore the field and split every device again under the new `experiment_id`.
