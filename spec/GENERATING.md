@@ -1,49 +1,85 @@
-# How the golden vectors were generated
+# How the golden vectors are generated
 
-The expected values in `golden-vectors/` were produced by running the Unity package's own C# code, not by any port.
+The expected values in `golden-vectors/` are produced by running the Unity package's own C# code, not by any port.
+`spec/generate.sh` does it in one step.
 
-- Source: [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity) at commit `3350159` (the head of PR #8: the 2.3.0 runtime with the PR #9 fixes and `bucketing_experiment_id`), all files in `Packages/com.abassignment.unity/Runtime/`, compiled unchanged.
-- Toolchain: the .NET 8 SDK 8.0.318 (runtime 8.0.21) that ships with the Unity 6000.6.3f1 editor (`Editor/Data/DotNetSdk`), on Linux x86_64.
-  The earlier files for PR #8 head `02362ca` were made on macOS arm64 (`Unity.app/Contents/Resources/Scripting/DotNetSdk`); a Linux run of the same generator gives the same bytes.
-  Json.NET (Newtonsoft.Json) is the `Runtime/Newtonsoft.Json.dll` of Unity's `com.unity.nuget.newtonsoft-json` 3.2.1 package (Json.NET 13.0.2), which the Unity package depends on.
-- `DEVELOPMENT_BUILD` was defined, as in the Unity editor where the package's EditMode tests run, so the debug override and request logging are active.
+## Running it
+
+```sh
+UNITY_EDITOR=$HOME/Unity/Hub/Editor/6000.6.3f1/Editor/Unity spec/generate.sh ../ab-assignment-unity
+```
+
+- The argument is the root of an [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity) checkout.
+  The script takes `Packages/com.abassignment.unity/Runtime/` from the checkout's `HEAD` commit (with `git archive`)
+  and refuses to run when that folder has uncommitted changes, so the vectors always come from a commit.
+- `UNITY_EDITOR` is the Unity editor binary. Without it the script uses the macOS path
+  `/Applications/Unity/Hub/Editor/6000.6.3f1/Unity.app/Contents/MacOS/Unity`. On Linux use `Editor/Unity` inside the
+  editor folder, as above.
+- It writes every file in `golden-vectors/`. Review the diff afterwards. Never edit a vector by hand.
+- Its scratch folder `spec/.generator-work/` is deleted at the end and is ignored by git.
+
+## What it does
+
+- Toolchain: the Mono that ships with the Unity editor (`MonoBleedingEdge`), the runtime Unity uses for the package in
+  the editor and in Mono player builds. The runtime files and the generator are compiled together with that Mono's
+  `csc`, then run with that Mono.
+- Json.NET (Newtonsoft.Json) is the `Runtime/Newtonsoft.Json.dll` of Unity's `com.unity.nuget.newtonsoft-json` 3.2.1
+  package (Json.NET 13.0.2), which the Unity package depends on. The script starts the editor in batch mode on an
+  empty project whose manifest lists only that package, and takes the DLL from the project's package cache.
+- `DEVELOPMENT_BUILD` is defined, as in the Unity editor where the package's EditMode tests run, so the debug override
+  and request logging are active.
 - The process culture is the invariant culture.
-- The few UnityEngine types the runtime references (`Debug`, `PlayerPrefs`, `MonoBehaviour`, `GameObject`, `Application`, `RuntimeInitializeOnLoadMethod`, `UnityWebRequest` and its handlers) were replaced by stubs that throw when called.
-  Only `Application.isPlaying` runs, and it returns false, as in edit mode: the generator creates engines through the package's own test hook `ABAssignment.ResetForTests` with an in-memory store, a fake clock and a fake transport, as the package's EditMode tests do.
-  Library log lines go to the scenario recorder or are discarded, so `Debug` is never called.
-- The generator (a small console program kept outside this repository) calls the internal classes directly (`Bucketing`, `AssignmentConfig`, `CustomDomainValidator`, `EventValidation`, `Json`, `JsonNumber`, `MeticaIngestEventSender.BuildBody/Encode/BackoffMs/IsPermanentFailure`, `AssignmentEngine.EncodeCustomIds`) for the per-function files, and drives the public `ABAssignment` API for `scenarios.json`.
-  It writes the files with Json.NET, indented, with non-ASCII characters escaped.
-- Its inputs are separate files that hold only inputs (values, steps, descriptions), never an expected value.
-  It reads them with the package's own JSON reader, because Json.NET turns an escaped lone surrogate into U+FFFD and some inputs are lone surrogates on purpose.
-  It runs every scenario twice and fails if the two results differ.
+- The few UnityEngine types the runtime references (`Debug`, `PlayerPrefs`, `MonoBehaviour`, `GameObject`,
+  `Application`, `RuntimeInitializeOnLoadMethod`, `UnityWebRequest` and its handlers) are replaced by stubs in
+  `generator/UnityStubs.cs` that throw when called. Only `Application.isPlaying` runs, and it returns false, as in edit
+  mode: the generator creates engines through the package's own test hook `ABAssignment.ResetForTests` with an
+  in-memory store, a fake clock and a fake transport, as the package's EditMode tests do. Library log lines go to the
+  scenario recorder or are discarded, so `Debug` is never called.
+- The generator (`generator/Program.cs` and `generator/Scenarios.cs`) calls the internal classes directly
+  (`Bucketing`, `AssignmentConfig`, `CustomDomainValidator`, `EventValidation`, `Json`, `JsonNumber`,
+  `MeticaIngestEventSender.BuildBody/Encode/BackoffMs/IsPermanentFailure`, `AssignmentEngine.EncodeCustomIds`) for the
+  per-function files, and drives the public `ABAssignment` API for `scenarios.json`. It writes the files with Json.NET,
+  indented, with non-ASCII characters escaped.
+- The inputs are written in the generator and in `generator/inputs-ramp.json` (the ramp scenarios). They hold only
+  inputs (values, steps, descriptions), never an expected value. The generator runs every scenario twice and fails if
+  the two results differ.
+- Each file's `source` names the Unity commit, the editor version and the Json.NET version.
 
-Checks made on the output:
+The current files come from ab-assignment-unity `816b846` (PR #10, the 2.4.0 runtime) on the Mono of Unity
+6000.6.3f1 on Linux x86_64. Running the script again on the same commit gives the same bytes.
 
-- The generator was rebuilt for `02362ca` because the one used for `8c213cf` was not available.
-  Built against the `8c213cf` runtime, the rebuilt generator reproduces every file of the previous vectors byte for byte.
-- For `3350159` the generator was rebuilt again from the earlier one (`8c213cf`, PR #9 fixes) with the 21 `config.json`
-  inputs and the two ramp scenarios added. Built against `491dce4` (PR #8 at `02362ca` merged with Unity `main`), it
-  reproduces every file generated from `02362ca` byte for byte except the `source` field, so the PR #9 fixes change no
-  vector.
-- The ten bucket vectors published in the Unity package README are reproduced.
-- The custom-domain messages agree with the Unity package's own tests, which run on Unity's Mono (for example a leading dot and an empty label fail URI parsing before the explicit checks).
+## What changed from `3350159` to `816b846`
 
-What changed from `8c213cf` to `02362ca`:
+The earlier files (`3350159`) were made on the .NET 8 SDK that ships with the editor, by a generator kept outside this
+repository. The generator is now in `generator/` and runs on the editor's Mono. From `3350159` to `816b846`:
 
-- Every file: the `source` field.
-- `config.json`: valid cases also give `bucketing_experiment_id`; 21 new cases for `bucketing_experiment_id` (valid ids, wrong types, invalid formats, a percentage segment that differs from `metica_percentage`, and the order of the checks).
-- `scenarios.json`: assigned `upliftAssignment` payloads and request bodies carry `bucketing_experiment_id` and `bucket` after `metica_percentage`; two new scenarios, `ramp_keeps_bucket` and `ramp_moves_only_devices_between_shares`.
+- Every file: the `source` and `generated_by` fields.
+- `config.json` and `scenarios.json`: an invalid `experiment_id` or `bucketing_experiment_id` error names the format
+  `<studio>_<game>-<YYYYMMDD>-<metica_percentage>` instead of `<game-applovin-id>-<YYYYMMDD>-<metica_percentage>`
+  (Unity commit `dda2be1`).
+- `json.json` `doubles`: Mono's `double.ToString("R")`, which tries 15 significant digits and uses 17 when those do not
+  read back as the same double. So `1e15` is written `1E+15`, `123456789012345.6` is written `123456789012345.59`,
+  `5e-324` is written `4.94065645841247E-324`, and `-0` is written `0.0`.
+- `json.json` `numbers`: a stored number outside the double range (`1e400`, `-1e400`) has `"type": "out_of_range"`
+  and no value (Unity's `JsonNumber.ToLongOrDouble` returns null), and doubles above `long` read back as Mono prints
+  them (`9.2233720368547758E+18`).
 
-What changed from `02362ca` to `3350159`:
+Other Unity changes in that range (a `\u` escape without four hex digits, a very long custom id, stored events that
+cannot be sent) are covered by the Unity and Android tests and the iOS fixture; they change no vector.
 
-- Every file: the `source` field.
-- `config.json` and `scenarios.json`: an invalid `bucketing_experiment_id` error names that field
-  (`bucketing_experiment_id "..." does not match ...`) instead of wrapping the `experiment_id` text
-  (`bucketing_experiment_id is invalid: experiment_id "..." does not match ...`).
+## The iOS parity fixture
 
-Unity runs on Mono or IL2CPP, not .NET 8.
-The two runtimes could differ only in inputs no caller produces: double formatting of numbers with more than 15 significant digits, `System.Decimal` rounding past 28 digits, and URI parsing of malformed hosts.
-The vectors follow .NET 8 there.
+`ios-parity-fixture.json` is a byte-identical copy of ab-assignment-ios
+`Tests/ABAssignmentKitTests/Fixtures/parity-fixture.json`, recorded by running the Unity package inside the Unity
+editor. `IosParityFixtureTest.kt` replays it on Android, and checks that its `unity_package_commit` starts with the
+commit in the golden vectors' `source`, so both sets come from the same Unity code.
 
-To regenerate after a change in the Unity package: check out the new commit, rebuild the generator against its `Runtime/` folder, write the files into `golden-vectors/`, and review the diff.
-Never edit a vector by hand.
+To refresh it, regenerate it in ab-assignment-ios against the same Unity commit as the vectors and copy it here:
+
+```sh
+cd ../ab-assignment-ios
+UNITY_EDITOR=$HOME/Unity/Hub/Editor/6000.6.3f1/Editor/Unity ParityFixture/generate.sh ../ab-assignment-unity
+cp Tests/ABAssignmentKitTests/Fixtures/parity-fixture.json ../ab-assignment-android/spec/ios-parity-fixture.json
+```
+
+See ab-assignment-ios `ParityFixture/` for what the fixture holds and how it is recorded.

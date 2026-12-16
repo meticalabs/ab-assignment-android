@@ -15,3 +15,6 @@ local.properties
 
 # Firebase config of the sample app (each developer adds their own)
 sample/google-services.json
+
+# Scratch folder of spec/generate.sh
+spec/.generator-work/

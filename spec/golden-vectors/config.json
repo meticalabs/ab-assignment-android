@@ -1,5 +1,5 @@
 {
-  "source": "ab-assignment-unity 3cd0b42 (Packages/com.abassignment.unity/Runtime), Mono of Unity 6000.6.3f1, Json.NET 13.0.2",
+  "source": "ab-assignment-unity 816b846 (Packages/com.abassignment.unity/Runtime), Mono of Unity 6000.6.3f1, Json.NET 13.0.2",
   "generated_by": "spec/generate.sh (see spec/GENERATING.md)",
   "description": "AssignmentConfig.TryParse (ABAssignment.IsValidConfig): value -> valid with the parsed fields, or invalid with the exact error string",
   "cases": [

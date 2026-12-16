@@ -9,8 +9,8 @@ import java.nio.CharBuffer
 import java.nio.charset.CodingErrorAction
 import java.util.Locale
 
-// The Unity package runs on Mono (.NET). These helpers give the few .NET behaviours the port depends on, so that the same
-// input gives the same output on both platforms.
+// The Unity package runs on Mono (.NET). These helpers give the few .NET behaviours the port depends on, so that the
+// same input gives the same output on both platforms.
 
 /** .NET text rules: char.IsWhiteSpace, string.Trim, Encoding.UTF8 and Uri.EscapeDataString. */
 internal object DotNetText {

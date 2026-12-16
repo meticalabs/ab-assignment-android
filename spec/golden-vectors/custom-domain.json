@@ -1,5 +1,5 @@
 {
-  "source": "ab-assignment-unity 3cd0b42 (Packages/com.abassignment.unity/Runtime), Mono of Unity 6000.6.3f1, Json.NET 13.0.2",
+  "source": "ab-assignment-unity 816b846 (Packages/com.abassignment.unity/Runtime), Mono of Unity 6000.6.3f1, Json.NET 13.0.2",
   "generated_by": "spec/generate.sh (see spec/GENERATING.md)",
   "description": "CustomDomainValidator.Normalize(input) -> base_url, or the exact ArgumentException message in error. resolve: ResolveBaseUrl(input, production) where null/blank gives production.",
   "cases": [

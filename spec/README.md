@@ -1,11 +1,14 @@
 # Golden vectors
 
 Test vectors for the Android port of AB Assignment. The expected values come from the Unity package's C#
-code (ab-assignment-unity 3350159, the head of PR #8: the 2.3.0 runtime with PR #9 and `bucketing_experiment_id`),
-not from any port; see [GENERATING.md](GENERATING.md). The port is correct when it reproduces every file. The Android
-tests that read them are `ab-assignment/src/test/kotlin/com/metica/abassignment/GoldenVectorTest.kt` and
-`ScenarioRunner.kt`. The iOS port does not read these files: it replays its own fixture, recorded in the Unity editor
-(ab-assignment-ios `ParityFixture/`).
+code (ab-assignment-unity 816b846, PR #10: the 2.4.0 runtime) run on the Mono of the Unity editor by
+[`generate.sh`](generate.sh), not from any port; see [GENERATING.md](GENERATING.md). The port is correct when it
+reproduces every file. The Android tests that read them are
+`ab-assignment/src/test/kotlin/com/metica/abassignment/GoldenVectorTest.kt` and `ScenarioRunner.kt`.
+
+The iOS port does not read these files: it replays its own fixture, recorded in the Unity editor (ab-assignment-ios
+`ParityFixture/`). A byte-identical copy of that fixture is [`ios-parity-fixture.json`](ios-parity-fixture.json), and
+Android replays it too (`IosParityFixtureTest.kt`). Both come from the same Unity commit.
 
 All files are UTF-8 JSON with non-ASCII characters written as `\uXXXX` escapes, so strings with lone surrogates
 survive. Each file has `source` and `generated_by` fields, a `description`, and one or more arrays of cases.
@@ -16,7 +19,7 @@ survive. Each file has `source` and `generated_by` fields, a `description`, and 
 | `config.json` | `cases` | a `metica_assignment` value (or null) and either `valid: true` with `experiment_id`, `bucketing_experiment_id` (`experiment_id` when the value has none), `metica_percentage_bp`, `enabled`, or `valid: false` with the exact `error` string. Includes `bucketing_experiment_id` values of the wrong type or format, and the order of the checks. Includes the decimal rounding of `System.Decimal` for numbers with more than 28 digits |
 | `custom-domain.json` | `cases`, `resolve` | custom domain input and the normalised `base_url` or the exact `error` message; `resolve` adds null and blank input (production) |
 | `event-validation.json` | `validate`, `cap` | event name and payload checks and the 200-character cap. Payload entries are `[key, type, value]` with type `s` string, `b` bool, `i` int, `l` long, `d` double (value as text: `1.5`, `NaN`, `Infinity`), `n` null, `o` empty object, `a` empty array. When a value has an unsupported type, the error names the platform's own type (.NET `Dictionary\`2`); compare only the text before ` has unsupported type ` |
-| `json.json` | `parse`, `doubles`, `strings`, `numbers` | the library's own JSON reader and writer (`Json.cs`), which formats stored values: parse results (`write` is the value written back) or exact errors; double and string formatting by the stored-value writer (`json_write`) and by the request body writer, Json.NET (`newtonsoft`); how a stored number reads back (`long` or `double`) |
+| `json.json` | `parse`, `doubles`, `strings`, `numbers` | the library's own JSON reader and writer (`Json.cs`), which formats stored values: parse results (`write` is the value written back) or exact errors; double and string formatting by the stored-value writer (`json_write`) and by the request body writer, Json.NET (`newtonsoft`); how a stored number reads back (`long`, `double`, or `out_of_range` when it is outside the double range and reads as null) |
 | `payloads.json` | `bodies`, `encode`, `custom_user_ids`, `backoff`, `permanent_failure` | byte-exact request bodies for given events (an event's `app_version` null leaves `appVersion` out); query value encoding; the `custom_user_ids` field; retry delays; which HTTP statuses drop a batch |
 | `scenarios.json` | `scenarios` | end-to-end runs of the engine (see below) |
 
