@@ -4,6 +4,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -116,7 +117,7 @@ internal class GoldenVectorTest {
             }
         }
         for (c in file.list("doubles")) {
-            val value = c.str("input")!!.toDouble()
+            val value = DotNetDouble.parse(c.str("input")!!)!!
             assertEquals(c.str("input"), c.str("json_write"), Json.write(value))
             assertEquals(c.str("input"), c.str("newtonsoft"), IngestJson.write(value))
         }
@@ -128,14 +129,11 @@ internal class GoldenVectorTest {
             val value = JsonNumber(c.str("raw")!!).toLongOrDouble()
             if (c.str("type") == "long") {
                 assertEquals(c.str("raw"), c.str("value")!!.toLong(), value)
+            } else if (c.str("type") == "out_of_range") {
+                assertNull(c.str("raw"), value)
             } else {
                 assertTrue(c.str("raw"), value is Double)
-                val expected = c.str("value")!!
-                if (expected.endsWith("Infinity")) {
-                    assertEquals(c.str("raw"), expected.toDouble(), value)
-                } else {
-                    assertEquals(c.str("raw"), expected, DotNetDouble.roundTrip(value as Double))
-                }
+                assertEquals(c.str("raw"), c.str("value"), DotNetDouble.roundTripText(value as Double))
             }
         }
     }

@@ -68,11 +68,11 @@ internal class EventQueue(private val store: KeyValueStore) {
                 AssignmentLog.warning("Dropped an unreadable stored event.")
                 continue
             }
-            val e = QueuedEvent(eventName, toValues(fields))
-            if (!canBeSent(e.payload)) {
-                AssignmentLog.warning("Dropped a stored event that cannot be sent: " + e.name + ".")
+            if (!canBeSent(fields)) {
+                AssignmentLog.warning("Dropped a stored event that cannot be sent: " + eventName + ".")
                 continue
             }
+            val e = QueuedEvent(eventName, toValues(fields))
             val eventId = entry[ID_FIELD] as? String
             val eventTimeMs = (entry[TIME_FIELD] as? JsonNumber)?.toLongOrDouble() as? Long
             val userId = entry[USER_FIELD] as? String
@@ -168,16 +168,41 @@ internal class EventQueue(private val store: KeyValueStore) {
             return toValues(copy)
         }
 
-        // Only top-level numbers are converted (as in Unity), so a number inside a nested object or array cannot be
-        // written to the request body. The library never stores one; it comes from edited or damaged storage. Dropping
-        // the event keeps it from failing every later session start.
-        private fun canBeSent(payload: Map<String, Any?>): Boolean {
-            return try {
-                IngestJson.write(payload)
-                true
-            } catch (e: IllegalArgumentException) {
-                false
+        // The library stores flat payloads of numbers in the double range. A number nested in an object or array, or
+        // one outside the double range, comes from edited or damaged storage: it cannot be sent as stored, and Mono's
+        // double.Parse would throw on every session start in Unity.
+        private fun canBeSent(parsed: Map<*, *>): Boolean {
+            for (value in parsed.values) {
+                if (value is JsonNumber) {
+                    if (value.toLongOrDouble() == null) {
+                        return false
+                    }
+                } else if (containsNumber(value)) {
+                    return false
+                }
             }
+            return true
+        }
+
+        private fun containsNumber(value: Any?): Boolean {
+            if (value is JsonNumber) {
+                return true
+            }
+            if (value is Map<*, *>) {
+                for (item in value.values) {
+                    if (containsNumber(item)) {
+                        return true
+                    }
+                }
+            }
+            if (value is List<*>) {
+                for (item in value) {
+                    if (containsNumber(item)) {
+                        return true
+                    }
+                }
+            }
+            return false
         }
 
         private fun toValues(parsed: Map<*, *>): MutableMap<String, Any?> {

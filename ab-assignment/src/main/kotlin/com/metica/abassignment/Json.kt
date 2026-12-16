@@ -8,8 +8,11 @@ internal class JsonNumber(val raw: String) {
     /** The value as .NET's decimal.TryParse reads it, or null when it is out of decimal's range. */
     fun tryGetDecimal(): java.math.BigDecimal? = DotNetDecimal.parse(raw)
 
-    /** Long for integer literals that fit, Double otherwise. */
-    fun toLongOrDouble(): Any {
+    /**
+     * Long for integer literals that fit, otherwise Double as Mono's double.Parse reads it, or null when the value is
+     * outside the double range.
+     */
+    fun toLongOrDouble(): Any? {
         val isInteger = raw.indexOf('.') < 0 && raw.indexOf('e') < 0 && raw.indexOf('E') < 0
         if (isInteger) {
             val l = raw.toLongOrNull()
@@ -17,7 +20,7 @@ internal class JsonNumber(val raw: String) {
                 return l
             }
         }
-        return raw.toDouble()
+        return DotNetDouble.parse(raw)
     }
 
     override fun equals(other: Any?): Boolean = other is JsonNumber && other.raw == raw
