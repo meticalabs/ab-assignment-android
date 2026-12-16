@@ -1,11 +1,12 @@
 # Changelog
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-16
 
 First public release: a Kotlin port of AB Assignment for Unity, with behaviour parity with ab-assignment-unity 2.3.0
 plus the fixes listed below. Same Firebase parameter, bucketing, decision rules, events (byte-identical payloads and
 request bodies), delivery, retries, host fallback, custom domain rules and storage keys. Checked against golden vectors
-generated from the Unity C# code at commit 3350159, the head of ab-assignment-unity PR #8, which includes PR #9
+generated from the Unity C# code at commit 816b846 (ab-assignment-unity PR #10, which includes PR #8 and PR #9) on the
+Mono of the Unity editor, and against the iOS parity fixture recorded in the Unity editor from the same commit
 (`spec/`).
 
 Install through JitPack: `com.github.meticalabs:ab-assignment-android:1.0.0` (or `com.metica:ab-assignment:1.0.0`
@@ -41,8 +42,6 @@ Differences that come from the platform:
 - Enum arguments cannot hold values outside the enum, so the Unity checks for such values have no equivalent.
 - A failed SharedPreferences write (`commit()` returns false) is logged as an error; the next write tries again and the
   session keeps the values in memory. Unity's `PlayerPrefs.Save` reports no result.
-- A stored event with a number inside a nested object or array, which the library never writes (only edited or
-  damaged storage has one), is dropped at session start with a warning. Unity sends such a number as `{"Raw":"1"}`.
 
 Fixes ported from ab-assignment-unity PR #9 (merged; part of Unity 2.4.0, not released yet), with the same log texts:
 
@@ -68,3 +67,20 @@ Keep each device's bucket across a percentage change (ramp), as in ab-assignment
 - `upliftAssignment` carries `bucketing_experiment_id` (string) and `bucket` (long, 0 to 9999) after
   `metica_percentage`, for assigned sessions that are not client-managed.
 - Unity 2.3.0 and earlier ignore the field and split every device again under the new `experiment_id`.
+
+Parity follow-ups, as in ab-assignment-unity [PR #10](https://github.com/meticalabs/ab-assignment-unity/pull/10)
+(Unity 2.4.0, not released yet). Android now matches Unity on Mono, the runtime of the Unity editor and of Mono player
+builds:
+
+- Custom domains are checked with Mono's URI rules, so unusual hosts and schemes are accepted or rejected as in Unity,
+  with the same error texts.
+- A `metica_percentage` with more than 28 significant digits is rounded as Mono's `decimal.TryParse` rounds it.
+- Doubles in stored values and request bodies are written as Mono's `double.ToString("R")` writes them (15 significant
+  digits when they read back as the same double, otherwise 17), and stored numbers are read with Mono's parser. For
+  example `1e15` is written `1E+15` and `-0.0` is written `0.0`.
+- The `experiment_id` format error names `<studio>_<game>-<YYYYMMDD>-<metica_percentage>`.
+- A stored event with a number inside a nested object or array, or a number outside the double range, comes only from
+  edited or damaged storage. It is dropped at session start with a warning and removed from storage at once, as is an
+  unreadable stored event.
+- The golden vectors are generated in this repository by `spec/generate.sh`, on the Mono of the Unity editor
+  (`spec/GENERATING.md`). Android also replays a copy of the iOS parity fixture.
