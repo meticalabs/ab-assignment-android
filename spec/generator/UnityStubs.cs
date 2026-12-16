@@ -15,7 +15,12 @@ namespace UnityEngine {
     public static class PlayerPrefs {
         private static readonly Dictionary<string, string> Values = new Dictionary<string, string>();
         public static bool HasKey(string key) => Values.ContainsKey(key);
-        public static string GetString(string key) => Values.TryGetValue(key, out string v) ? v : "";
+        public static string GetString(string key) {
+            if (Values.TryGetValue(key, out string v)) {
+                return v;
+            }
+            return "";
+        }
         public static void SetString(string key, string value) => Values[key] = value;
         public static void DeleteKey(string key) => Values.Remove(key);
         public static void Save() { }

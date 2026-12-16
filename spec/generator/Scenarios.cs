@@ -13,7 +13,12 @@ using UnityEngine;
 namespace AB.Assignment.VectorGen {
     internal sealed class FakeStore : IKeyValueStore {
         public readonly Dictionary<string, string> Values = new Dictionary<string, string>();
-        public string GetString(string key) => Values.TryGetValue(key, out string v) ? v : null;
+        public string GetString(string key) {
+            if (Values.TryGetValue(key, out string v)) {
+                return v;
+            }
+            return null;
+        }
         public void SetString(string key, string value) => Values[key] = value;
         public void DeleteKey(string key) => Values.Remove(key);
         public void Save() { }
@@ -52,8 +57,12 @@ namespace AB.Assignment.VectorGen {
         private const string ApiKey = "test-api-key";
 
         private static string Config(string id, string percentage, bool enabled) {
+            string enabledText = "false";
+            if (enabled) {
+                enabledText = "true";
+            }
             return "{\"experiment_id\":\"" + id + "\",\"metica_percentage\":" + percentage + ",\"enabled\":" +
-                   (enabled ? "true" : "false") + "}";
+                   enabledText + "}";
         }
 
         private static readonly string ConfigA = Config(ExperimentA, "50", true);
@@ -69,7 +78,11 @@ namespace AB.Assignment.VectorGen {
         private static JObject Op(string op, params (string, object)[] args) {
             var o = new JObject { ["op"] = op };
             foreach ((string key, object value) in args) {
-                o[key] = value == null ? JValue.CreateNull() : JToken.FromObject(value);
+                if (value == null) {
+                    o[key] = JValue.CreateNull();
+                } else {
+                    o[key] = JToken.FromObject(value);
+                }
             }
             return o;
         }
@@ -325,7 +338,11 @@ namespace AB.Assignment.VectorGen {
             Action<string, IReadOnlyDictionary<string, object>> listener = recorder.OnEvent;
             AssignmentLog.Handler = (type, message) => {
                 if (type == LogType.Error || type == LogType.Warning) {
-                    logs.Add(new JObject { ["level"] = type == LogType.Error ? "error" : "warning", ["message"] = message });
+                    string level = "warning";
+                    if (type == LogType.Error) {
+                        level = "error";
+                    }
+                    logs.Add(new JObject { ["level"] = level, ["message"] = message });
                 }
             };
             string platform = "android";
@@ -412,8 +429,11 @@ namespace AB.Assignment.VectorGen {
                         ABAssignment.ReportCustomId((string)step["custom_id"], (string)step["source"]);
                         break;
                     case "set_assignment_mode":
-                        ABAssignment.SetAssignmentMode((string)step["mode"] == "client_managed"
-                            ? AssignmentMode.ClientManaged : AssignmentMode.Automatic);
+                        AssignmentMode mode = AssignmentMode.Automatic;
+                        if ((string)step["mode"] == "client_managed") {
+                            mode = AssignmentMode.ClientManaged;
+                        }
+                        ABAssignment.SetAssignmentMode(mode);
                         break;
                     case "report_client_assignment":
                         ABAssignment.ReportClientAssignment(GroupOf((string)step["group"]), (string)step["provider_user_id"],
@@ -421,7 +441,11 @@ namespace AB.Assignment.VectorGen {
                         break;
                     case "set_debug_override":
                         string g = (string)step["group"];
-                        ABAssignment.SetDebugOverride(g == null ? (Group?)null : GroupOf(g));
+                        Group? debugOverride = null;
+                        if (g != null) {
+                            debugOverride = GroupOf(g);
+                        }
+                        ABAssignment.SetDebugOverride(debugOverride);
                         break;
                     case "experiments":
                         // A new session under each of count new experiments, each value reported before the group is needed.

@@ -28,12 +28,13 @@ UNITY_EDITOR=$HOME/Unity/Hub/Editor/6000.6.3f1/Editor/Unity spec/generate.sh ../
   empty project whose manifest lists only that package, and takes the DLL from the project's package cache.
 - `DEVELOPMENT_BUILD` is defined, as in the Unity editor where the package's EditMode tests run, so the debug override
   and request logging are active.
-- The process culture is the invariant culture.
+- `Main` sets the process culture to the invariant culture.
 - The few UnityEngine types the runtime references (`Debug`, `PlayerPrefs`, `MonoBehaviour`, `GameObject`,
   `Application`, `RuntimeInitializeOnLoadMethod`, `UnityWebRequest` and its handlers) are replaced by stubs in
-  `generator/UnityStubs.cs` that throw when called. Only `Application.isPlaying` runs, and it returns false, as in edit
-  mode: the generator creates engines through the package's own test hook `ABAssignment.ResetForTests` with an
-  in-memory store, a fake clock and a fake transport, as the package's EditMode tests do. Library log lines go to the
+  `generator/UnityStubs.cs`: `Debug` does nothing, `PlayerPrefs` keeps values in memory, `Application.isPlaying` returns
+  false, as in edit mode, and `UnityWebRequest.SendWebRequest` throws. The generator creates engines through the
+  package's own test hook `ABAssignment.ResetForTests` with an in-memory store, a fake clock and a fake transport, as
+  the package's EditMode tests do. Library log lines go to the
   scenario recorder or are discarded, so `Debug` is never called.
 - The generator (`generator/Program.cs` and `generator/Scenarios.cs`) calls the internal classes directly
   (`Bucketing`, `AssignmentConfig`, `CustomDomainValidator`, `EventValidation`, `Json`, `JsonNumber`,

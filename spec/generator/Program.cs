@@ -2,10 +2,12 @@
 // Built and run on the editor's Mono by spec/generate.sh; see spec/GENERATING.md.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
@@ -16,6 +18,8 @@ namespace AB.Assignment.VectorGen {
         internal static JObject RampInputs;
 
         private static int Main(string[] args) {
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+            Thread.CurrentThread.CurrentCulture = CultureInfo.InvariantCulture;
             if (args.Length != 4) {
                 Console.Error.WriteLine("usage: VectorGen <output directory> <unity commit> <inputs-ramp.json> <unity editor version>");
                 return 2;
@@ -310,7 +314,11 @@ namespace AB.Assignment.VectorGen {
             foreach (object[] e in entries) {
                 var item = new JArray(e[0], e[1]);
                 if (e.Length > 2) {
-                    item.Add(e[2] == null ? JValue.CreateNull() : JToken.FromObject(e[2]));
+                    if (e[2] == null) {
+                        item.Add(JValue.CreateNull());
+                    } else {
+                        item.Add(JToken.FromObject(e[2]));
+                    }
                 }
                 a.Add(item);
             }
@@ -320,7 +328,10 @@ namespace AB.Assignment.VectorGen {
         private static JObject EventValidationVectors() {
             var validate = new JArray();
             void V(string eventType, JArray payload, int reserved) {
-                Dictionary<string, object> p = payload == null ? null : Payload(payload);
+                Dictionary<string, object> p = null;
+                if (payload != null) {
+                    p = Payload(payload);
+                }
                 bool ok = EventValidation.TryValidate(eventType, p, reserved, out string error);
                 var c = new JObject { ["event_type"] = eventType, ["payload"] = payload, ["reserved_keys"] = reserved, ["valid"] = ok };
                 if (!ok) {

@@ -37,6 +37,8 @@ android {
     // The shared golden vectors (spec/golden-vectors) are test resources, so the tests read the same files as the
     // iOS port.
     sourceSets.getByName("test").resources.srcDir(rootProject.file("spec"))
+    // The scratch folder of spec/generate.sh holds a Unity project, not test data.
+    sourceSets.getByName("test").resources.exclude(".generator-work/**")
 
     publishing {
         singleVariant("release") {
