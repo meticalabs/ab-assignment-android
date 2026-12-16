@@ -1,8 +1,8 @@
 package com.metica.abassignment
 
 /**
- * Writes the request body as Newtonsoft's JsonConvert.SerializeObject(value, Formatting.None) does in the Unity
- * package (Json.NET 13, default settings), so the bytes sent are the same.
+ * Writes the request body as Json.NET 13 with default settings and no indenting does in the Unity package
+ * (MeticaIngestEventSender.BuildBody), so the bytes sent are the same.
  */
 internal object IngestJson {
 

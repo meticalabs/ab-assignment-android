@@ -3,7 +3,8 @@
 The expected values in `golden-vectors/` were produced by running the Unity package's own C# code, not by any port.
 
 - Source: [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity) at commit `3350159` (the head of PR #8: the 2.3.0 runtime with the PR #9 fixes and `bucketing_experiment_id`), all files in `Packages/com.abassignment.unity/Runtime/`, compiled unchanged.
-- Toolchain: the .NET 8 SDK 8.0.318 (runtime 8.0.21) that ships with the Unity 6000.6.3f1 editor (`Unity.app/Contents/Resources/Scripting/DotNetSdk`), on macOS arm64.
+- Toolchain: the .NET 8 SDK 8.0.318 (runtime 8.0.21) that ships with the Unity 6000.6.3f1 editor (`Editor/Data/DotNetSdk`), on Linux x86_64.
+  The earlier files for PR #8 head `02362ca` were made on macOS arm64 (`Unity.app/Contents/Resources/Scripting/DotNetSdk`); a Linux run of the same generator gives the same bytes.
   Json.NET (Newtonsoft.Json) is the `Runtime/Newtonsoft.Json.dll` of Unity's `com.unity.nuget.newtonsoft-json` 3.2.1 package (Json.NET 13.0.2), which the Unity package depends on.
 - `DEVELOPMENT_BUILD` was defined, as in the Unity editor where the package's EditMode tests run, so the debug override and request logging are active.
 - The process culture is the invariant culture.

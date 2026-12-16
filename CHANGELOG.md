@@ -3,9 +3,10 @@
 ## [1.0.0] - Unreleased
 
 First public release: a Kotlin port of AB Assignment for Unity, with behaviour parity with ab-assignment-unity 2.3.0
-(commit 8c213cf). Same Firebase parameter, bucketing, decision rules, events (byte-identical payloads and request
-bodies), delivery, retries, host fallback, custom domain rules and storage keys. Checked against golden vectors
-generated from the Unity C# code (`spec/`).
+plus the fixes listed below. Same Firebase parameter, bucketing, decision rules, events (byte-identical payloads and
+request bodies), delivery, retries, host fallback, custom domain rules and storage keys. Checked against golden vectors
+generated from the Unity C# code at commit 3350159, the head of ab-assignment-unity PR #8, which includes PR #9
+(`spec/`).
 
 Install through JitPack: `com.github.meticalabs:ab-assignment-android:1.0.0` (or `com.metica:ab-assignment:1.0.0`
 from source). Requires Android 5.0 (API 21) or later.
@@ -42,7 +43,7 @@ Differences that come from the platform:
 - A stored event with a number inside a nested object or array, which the library never writes (only edited or
   damaged storage has one), is dropped at session start with a warning. Unity sends such a number as `{"Raw":"1"}`.
 
-Fixes ported from ab-assignment-unity PR #9 (head de6f36e, not released yet), with the same log texts:
+Fixes ported from ab-assignment-unity PR #9 (merged; part of Unity 2.4.0, not released yet), with the same log texts:
 
 - The library's own assignment and request log lines no longer contain the generated user id, the provider user id, a
   game-supplied id or a request body, in any build. Exception and transport error texts are logged as received. The
