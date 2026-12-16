@@ -1,5 +1,5 @@
 {
-  "source": "ab-assignment-unity 02362ca (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "source": "ab-assignment-unity 3350159 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
   "generated_by": "vectorgen (see spec/GENERATING.md)",
   "description": "AssignmentConfig.TryParse (ABAssignment.IsValidConfig): value -> valid with the parsed fields, or invalid with the exact error string",
   "cases": [
@@ -511,42 +511,42 @@
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id \"\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id \"studio_mygame-20261016\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261332-50\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id datestamp \"20261332\" is not a real calendar date"
+      "error": "bucketing_experiment_id datestamp \"20261332\" is not a real calendar date"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-050\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id \"studio_mygame-20261016-050\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016-050\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"Studio_mygame-20261016-50\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id \"Studio_mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"Studio_mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-50\\n\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id \"studio_mygame-20261016-50\n\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016-50\n\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\" studio_mygame-20261016-50\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id \" studio_mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \" studio_mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-101\"}",
       "valid": false,
-      "error": "bucketing_experiment_id is invalid: experiment_id \"studio_mygame-20261016-101\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016-101\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-90\"}",

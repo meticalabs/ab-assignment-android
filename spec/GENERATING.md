@@ -2,7 +2,7 @@
 
 The expected values in `golden-vectors/` were produced by running the Unity package's own C# code, not by any port.
 
-- Source: [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity) at commit `02362ca` (the 2.3.0 runtime with `bucketing_experiment_id`), all files in `Packages/com.abassignment.unity/Runtime/`, compiled unchanged.
+- Source: [ab-assignment-unity](https://github.com/meticalabs/ab-assignment-unity) at commit `3350159` (the head of PR #8: the 2.3.0 runtime with the PR #9 fixes and `bucketing_experiment_id`), all files in `Packages/com.abassignment.unity/Runtime/`, compiled unchanged.
 - Toolchain: the .NET 8 SDK 8.0.318 (runtime 8.0.21) that ships with the Unity 6000.6.3f1 editor (`Unity.app/Contents/Resources/Scripting/DotNetSdk`), on macOS arm64.
   Json.NET (Newtonsoft.Json) is the `Runtime/Newtonsoft.Json.dll` of Unity's `com.unity.nuget.newtonsoft-json` 3.2.1 package (Json.NET 13.0.2), which the Unity package depends on.
 - `DEVELOPMENT_BUILD` was defined, as in the Unity editor where the package's EditMode tests run, so the debug override and request logging are active.
@@ -20,6 +20,10 @@ Checks made on the output:
 
 - The generator was rebuilt for `02362ca` because the one used for `8c213cf` was not available.
   Built against the `8c213cf` runtime, the rebuilt generator reproduces every file of the previous vectors byte for byte.
+- For `3350159` the generator was rebuilt again from the earlier one (`8c213cf`, PR #9 fixes) with the 21 `config.json`
+  inputs and the two ramp scenarios added. Built against `491dce4` (PR #8 at `02362ca` merged with Unity `main`), it
+  reproduces every file generated from `02362ca` byte for byte except the `source` field, so the PR #9 fixes change no
+  vector.
 - The ten bucket vectors published in the Unity package README are reproduced.
 - The custom-domain messages agree with the Unity package's own tests, which run on Unity's Mono (for example a leading dot and an empty label fail URI parsing before the explicit checks).
 
@@ -28,6 +32,13 @@ What changed from `8c213cf` to `02362ca`:
 - Every file: the `source` field.
 - `config.json`: valid cases also give `bucketing_experiment_id`; 21 new cases for `bucketing_experiment_id` (valid ids, wrong types, invalid formats, a percentage segment that differs from `metica_percentage`, and the order of the checks).
 - `scenarios.json`: assigned `upliftAssignment` payloads and request bodies carry `bucketing_experiment_id` and `bucket` after `metica_percentage`; two new scenarios, `ramp_keeps_bucket` and `ramp_moves_only_devices_between_shares`.
+
+What changed from `02362ca` to `3350159`:
+
+- Every file: the `source` field.
+- `config.json` and `scenarios.json`: an invalid `bucketing_experiment_id` error names that field
+  (`bucketing_experiment_id "..." does not match ...`) instead of wrapping the `experiment_id` text
+  (`bucketing_experiment_id is invalid: experiment_id "..." does not match ...`).
 
 Unity runs on Mono or IL2CPP, not .NET 8.
 The two runtimes could differ only in inputs no caller produces: double formatting of numbers with more than 15 significant digits, `System.Decimal` rounding past 28 digits, and URI parsing of malformed hosts.

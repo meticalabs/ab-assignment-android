@@ -107,6 +107,23 @@ class ConfigTest {
         assertEquals(9000, parsed.meticaPercentageBasisPoints)
     }
 
+    // Unity: ConfigTests.InvalidBucketingExperimentIdErrorNamesTheField
+    @Test
+    fun `invalid bucketing experiment id error names the field`() {
+        val cases = listOf(
+            "studio_mygame-20261016" to "bucketing_experiment_id \"studio_mygame-20261016\" does not match " +
+                "<game-applovin-id>-<YYYYMMDD>-<metica_percentage>",
+            "studio_mygame-20261332-50" to "bucketing_experiment_id datestamp \"20261332\" is not a real calendar date",
+        )
+        for ((bucketingId, expectedError) in cases) {
+            val json = "{\"experiment_id\":\"" + GAME + "90\",\"metica_percentage\":90,\"enabled\":true," +
+                "\"bucketing_experiment_id\":\"" + bucketingId + "\"}"
+            val result = AssignmentConfig.tryParse(json)
+            assertNull(result.config)
+            assertEquals(expectedError, result.error)
+        }
+    }
+
     // Unity: ConfigTests.RejectsInvalidValues
     @Test
     fun `rejects invalid values`() {

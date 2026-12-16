@@ -67,7 +67,7 @@ internal class AssignmentConfig private constructor(
             val enabled = fields[ENABLED_FIELD] as? Boolean
                 ?: return ConfigParseResult(null, "$ENABLED_FIELD is not a bool")
 
-            val id = tryParseExperimentId(experimentId)
+            val id = tryParseExperimentId(EXPERIMENT_ID_FIELD, experimentId)
             if (id.error != null) {
                 return ConfigParseResult(null, id.error)
             }
@@ -83,9 +83,9 @@ internal class AssignmentConfig private constructor(
             if (fields.containsKey(BUCKETING_EXPERIMENT_ID_FIELD)) {
                 val bucketingId = fields[BUCKETING_EXPERIMENT_ID_FIELD] as? String
                     ?: return ConfigParseResult(null, "$BUCKETING_EXPERIMENT_ID_FIELD is not a string")
-                val bucketing = tryParseExperimentId(bucketingId)
+                val bucketing = tryParseExperimentId(BUCKETING_EXPERIMENT_ID_FIELD, bucketingId)
                 if (bucketing.error != null) {
-                    return ConfigParseResult(null, "$BUCKETING_EXPERIMENT_ID_FIELD is invalid: " + bucketing.error)
+                    return ConfigParseResult(null, bucketing.error)
                 }
                 bucketingExperimentId = bucketingId
             }
@@ -98,19 +98,20 @@ internal class AssignmentConfig private constructor(
 
         /**
          * Checks the experiment id rules and returns the percentage segment in basis points.
+         * [field] is the config field that holds the id; the error text names it.
          */
-        fun tryParseExperimentId(experimentId: String?): ExperimentIdParseResult {
+        fun tryParseExperimentId(field: String, experimentId: String?): ExperimentIdParseResult {
             val match = EXPERIMENT_ID_PATTERN.find(experimentId ?: "")
                 ?: return ExperimentIdParseResult(
                     0,
-                    EXPERIMENT_ID_FIELD + " \"" + (experimentId ?: "") +
+                    field + " \"" + (experimentId ?: "") +
                         "\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
                 )
             val datestamp = match.groupValues[1]
             if (!UtcTime.isRealDate(datestamp)) {
                 return ExperimentIdParseResult(
                     0,
-                    "$EXPERIMENT_ID_FIELD datestamp \"$datestamp\" is not a real calendar date"
+                    "$field datestamp \"$datestamp\" is not a real calendar date"
                 )
             }
             // The pattern only lets through 0..100 with at most two decimals, so this is exact.

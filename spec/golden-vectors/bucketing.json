@@ -1,5 +1,5 @@
 {
-  "source": "ab-assignment-unity 02362ca (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "source": "ab-assignment-unity 3350159 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
   "generated_by": "vectorgen (see spec/GENERATING.md)",
   "description": "bucket = uint64_be(SHA256(UTF8(experiment_id + \":\" + user_id))[0..8]) % 10000; group = bucket < metica_percentage_bp ? metica : baseline",
   "cases": [

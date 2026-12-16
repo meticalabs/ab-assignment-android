@@ -1,7 +1,7 @@
 # Shared golden vectors
 
 Test vectors for every port of AB Assignment (Android, iOS). The expected values come from the Unity package's C#
-code (ab-assignment-unity 02362ca, the 2.3.0 runtime with `bucketing_experiment_id`), not from any port; see
+code (ab-assignment-unity 3350159, the head of PR #8: the 2.3.0 runtime with PR #9 and `bucketing_experiment_id`), not from any port; see
 [GENERATING.md](GENERATING.md). A port is correct when it reproduces every file. The Android tests that read them are
 `ab-assignment/src/test/kotlin/com/metica/abassignment/GoldenVectorTest.kt` and `ScenarioRunner.kt`.
 

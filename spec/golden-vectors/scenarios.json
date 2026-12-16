@@ -1,5 +1,5 @@
 {
-  "source": "ab-assignment-unity 02362ca (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
+  "source": "ab-assignment-unity 3350159 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
   "generated_by": "vectorgen (see spec/GENERATING.md)",
   "description": "End-to-end scenarios run against the Unity engine with fakes. See spec/README.md for the step list, the fakes and the placeholder rules.",
   "start_utc": "2026-10-16T10:00:00Z",
@@ -3989,7 +3989,7 @@
           },
           {
             "level": "warning",
-            "message": "[ABAssignment] Cached remote config is invalid (bucketing_experiment_id is invalid: experiment_id datestamp \"20261316\" is not a real calendar date) and was ignored."
+            "message": "[ABAssignment] Cached remote config is invalid (bucketing_experiment_id datestamp \"20261316\" is not a real calendar date) and was ignored."
           }
         ],
         "store": {
