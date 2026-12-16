@@ -72,8 +72,12 @@ Parity follow-ups, as in ab-assignment-unity [PR #10](https://github.com/metical
 (Unity 2.4.0). Android now matches Unity on Mono, the runtime of the Unity editor and of Mono player
 builds:
 
-- Custom domains are checked with Mono's URI rules, so unusual hosts and schemes are accepted or rejected as in Unity,
-  with the same error texts. A domain whose labels all have at most 63 characters is not limited to 256 characters;
+- Custom domains are checked with Mono's URI rules, so unusual hosts and schemes are accepted or rejected as in Unity.
+  In a check of 5,257 domains, Unity, Android and iOS accepted and rejected the same ones. For 66 rejected domains the
+  error text differs from Unity's (Android and iOS give the same text): 45 get "scheme must be https or http" where
+  Unity says "is not a valid host" (for example `file://`, `net.tcp://` or `wss://` with an unusual authority); 14 get
+  the reverse; 5 get "is not a valid host" where Unity says "host contains invalid characters"; 2 get "is not a valid
+  host" where Unity says "must not contain credentials". None of them is a usable domain. A domain whose labels all have at most 63 characters is not limited to 256 characters;
   that limit applies only to hosts with a longer label. A domain of 65,520 characters or more, counting `https://`, is
   rejected.
 - A `metica_percentage` with more than 28 significant digits is rounded as Mono's `decimal.TryParse` rounds it.
