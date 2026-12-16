@@ -200,7 +200,7 @@ internal object DotNetDouble {
     }
 
     // The first precision digits of the exact value, rounded half up from the digit after them (Mono's digit
-    // generation). The exact expansion is cut at 41 significant digits, as "%.40e" does.
+    // generation). The exact expansion is rounded half-even to 41 significant digits, as "%.40e" does.
     private fun number(value: Double, precision: Int): NumberBuffer {
         val isNegative = java.lang.Double.doubleToRawLongBits(value) < 0
         if (value == 0.0 && !isNegative) {
