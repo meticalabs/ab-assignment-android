@@ -389,8 +389,9 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals("a late valid value is still cached", EXPERIMENT_B, startSession().experimentId)
     }
 
-    // Android only: a process started in the background (a push, a job) starts the session at process start, but the
-    // fetch window starts when the app first comes to the foreground, as a Unity player starts in the foreground.
+    // A process started in the background (a push, a job) starts the session at process start, but the fetch window
+    // starts when the app first comes to the foreground. iOS: same rule and test. A Unity session starts only in a
+    // foreground player, so it has no background start.
     @Test
     fun `fetch window starts at the first foreground`() {
         newProcess()
@@ -406,7 +407,8 @@ internal class EventTest : AssignmentTestBase() {
         assertEquals(AssignmentResult.SOURCE_REMOTE_THIS_SESSION, ABAssignment.current!!.configSource)
     }
 
-    // Android only: the timeout counts from the first foreground, and a later resume does not start it again.
+    // The timeout counts from the first foreground, and a later resume does not start it again. Unity:
+    // EventTests.PauseAndResumeDoNotRestartTheFetchWindow; iOS: same test.
     @Test
     fun `timeout counts from the first foreground`() {
         newProcess()
