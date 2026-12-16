@@ -372,6 +372,34 @@ internal class AssignmentTest : AssignmentTestBase() {
         assertFalse(result.runMetica)
     }
 
+    // Unity: AssignmentTests.KillSwitchAppliesInTheSameSessionWhenSavingTheConfigFails
+    @Test
+    fun `kill switch applies in the same session when saving the config fails`() {
+        setUserId(findUserId(EXPERIMENT_A, 5000, Group.METICA))
+        cacheConfig(configA())
+        store.throwOnWriteKey = AssignmentEngine.CONFIG_KEY
+        val result = startSession(configA(false))
+        assertEquals(Group.METICA, result.group)
+        assertEquals(AssignmentResult.SOURCE_REMOTE_THIS_SESSION, result.configSource)
+        assertFalse("the kill switch received this session applies", result.runMetica)
+        assertTrue(errors.any { it.contains("Saving the remote config failed") })
+        assertEquals(1, configFetches().size)
+        assertEquals("success", configFetches()[0].payload["fetch_status"])
+    }
+
+    // Unity: AssignmentTests.AFailedSaveAfterTheGroupIsDecidedIsNotLoggedAsCached
+    @Test
+    fun `a failed save after the group is decided is not logged as cached`() {
+        val first = startSessionCached(configA())
+        val stored = store.values[AssignmentEngine.CONFIG_KEY]
+        store.throwOnWriteKey = AssignmentEngine.CONFIG_KEY
+        ABAssignment.reportRemoteConfig(RemoteConfigStatus.SUCCESS, configA(false), null)
+        assertTrue(errors.any { it.contains("Saving the remote config failed") })
+        assertFalse("nothing was cached", infos.any { it.contains("Cached remote config") })
+        assertEquals(stored, store.values[AssignmentEngine.CONFIG_KEY])
+        assertEquals("the group stays fixed for the session", first.runMetica, ABAssignment.current!!.runMetica)
+    }
+
     // Unity: AssignmentTests.KillSwitchWinsOverTheDebugOverride
     @Test
     fun `kill switch wins over the debug override`() {

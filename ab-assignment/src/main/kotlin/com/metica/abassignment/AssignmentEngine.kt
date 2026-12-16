@@ -129,7 +129,10 @@ internal class AssignmentEngine(
         try {
             queue.load(::completeOldEvent)
         } catch (e: Exception) {
-            AssignmentLog.error("Loading the stored event queue failed: $e")
+            AssignmentLog.error(
+                "Loading the stored event queue failed; it is kept for the next session, and " +
+                    "this session's events are sent but not stored: $e"
+            )
         }
         try {
             startDriver()
@@ -177,10 +180,11 @@ internal class AssignmentEngine(
         }
         current = result
         lastSeenUtcDay = UtcTime.dayNumber(clock.utcNowMs)
+        // No user id in log lines, in any build: device logs can end up in bug reports and crash tools.
         AssignmentLog.info(
             "Group " + result.label + ", route " + routeText(result.runMetica) +
                 ", experiment \"" + result.experimentId + "\", source \"" + result.configSource +
-                "\", bucket " + result.bucket + ", user " + result.userId
+                "\", bucket " + result.bucket
         )
         if (!sender.isConfigured) {
             AssignmentLog.warning("ABAssignment.Initialize has not been called yet; events are queued until it is.")
@@ -348,7 +352,7 @@ internal class AssignmentEngine(
                 return
             }
             this.providerUserId = providerUserId
-            AssignmentLog.info("Provider user id $providerUserId reported; sending $ASSIGNMENT_EVENT with it.")
+            AssignmentLog.info("Provider user id reported; sending $ASSIGNMENT_EVENT with it.")
             emitAssignment()
             return
         }
@@ -359,14 +363,11 @@ internal class AssignmentEngine(
         )
         current = reported
         lastSeenUtcDay = UtcTime.dayNumber(clock.utcNowMs)
-        var providerText = "not known yet"
-        if (providerUserId != null) {
-            providerText = providerUserId
+        var message = "Client-managed group " + reported.label + ", experiment \"" + experiment + "\""
+        if (providerUserId == null) {
+            message += ", provider user id not known yet"
         }
-        AssignmentLog.info(
-            "Client-managed group " + reported.label + ", experiment \"" + experiment + "\", provider user " +
-                providerText + ", user " + userId
-        )
+        AssignmentLog.info(message)
         if (!sender.isConfigured) {
             AssignmentLog.warning("ABAssignment.Initialize has not been called yet; events are queued until it is.")
         }
@@ -394,7 +395,17 @@ internal class AssignmentEngine(
                     val parsed = AssignmentConfig.tryParse(valueOrNull)
                     val config = parsed.config
                     if (config != null) {
-                        cacheConfig(valueOrNull)
+                        // A failed save must not stop the value from deciding this session, so a kill switch received
+                        // before the group is needed still applies.
+                        var cached: Boolean
+                        try {
+                            cached = cacheConfig(valueOrNull)
+                        } catch (e: Exception) {
+                            cached = false
+                            AssignmentLog.error(
+                                "Saving the remote config failed; it is not cached for later sessions: $e"
+                            )
+                        }
                         fetchStatus = "success"
                         if (current == null) {
                             remoteThisSession = config
@@ -402,7 +413,7 @@ internal class AssignmentEngine(
                                 "Remote config \"" + config.experimentId +
                                     "\" received before the group was needed; it applies to this session."
                             )
-                        } else {
+                        } else if (cached) {
                             AssignmentLog.info(
                                 "Cached remote config \"" + config.experimentId +
                                     "\"; the group is already decided, so it applies from the next session."
@@ -686,12 +697,13 @@ internal class AssignmentEngine(
         return config.config
     }
 
-    private fun cacheConfig(json: String) {
+    /** Returns false if the store reported that the value was not saved. */
+    private fun cacheConfig(json: String): Boolean {
         val stored = LinkedHashMap<String, Any?>()
         stored["value"] = json
         stored["received_at_utc"] = UtcTime.formatDateTime(clock.utcNowMs)
         store.setString(CONFIG_KEY, Json.write(stored))
-        store.save()
+        return store.save()
     }
 
     /** Returns true if this is the first session of the device under the experiment. */
@@ -791,7 +803,15 @@ internal class AssignmentEngine(
         payload["config_source"] = r.configSource
         payload["session_id"] = r.sessionId
         payload["activity_date_utc"] = date
-        val customIds = encodeCustomIds(loadCustomIds())
+        val omittedSources = ArrayList<String>()
+        val customIds = encodeCustomIds(loadCustomIds(), omittedSources)
+        // One line per source, with the same text as the Unity and iOS libraries.
+        for (source in omittedSources) {
+            AssignmentLog.error(
+                "Custom user id \"" + source + "\" was left out of custom_user_ids: it does not fit in " +
+                    EventValidation.MAX_STRING_LENGTH + " characters with the other ids."
+            )
+        }
         if (customIds.isNotEmpty()) {
             payload["custom_user_ids"] = customIds
         }
@@ -938,16 +958,28 @@ internal class AssignmentEngine(
 
         private const val REPORT_CUSTOM_ID = "ReportCustomId"
 
-        /** source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. */
-        fun encodeCustomIds(ids: Map<String, String>): String {
+        /**
+         * source=id pairs, URL-encoded, sorted by source, comma separated. Empty when none. At most 200 characters (the
+         * payload string limit): a pair that does not fit is left out whole and its source is added to
+         * [omittedSources], so no id is ever cut.
+         */
+        fun encodeCustomIds(ids: Map<String, String>, omittedSources: MutableList<String>): String {
             val sources = ids.keys.sorted()
             val sb = StringBuilder()
             for (source in sources) {
+                val pair = DotNetText.escapeDataString(source) + "=" + DotNetText.escapeDataString(ids.getValue(source))
+                var length = pair.length
+                if (sb.isNotEmpty()) {
+                    length++
+                }
+                if (sb.length + length > EventValidation.MAX_STRING_LENGTH) {
+                    omittedSources.add(source)
+                    continue
+                }
                 if (sb.isNotEmpty()) {
                     sb.append(',')
                 }
-                sb.append(DotNetText.escapeDataString(source)).append('=')
-                    .append(DotNetText.escapeDataString(ids.getValue(source)))
+                sb.append(pair)
             }
             return sb.toString()
         }

@@ -28,6 +28,10 @@ internal class QueuedEvent(
 internal class EventQueue(private val store: KeyValueStore) {
     private val events = ArrayList<QueuedEvent>()
 
+    // Reading the stored queue threw this session. Nothing is written then, so the events stored by earlier sessions
+    // are not overwritten and load in the next session.
+    private var readFailed = false
+
     val count: Int
         get() = events.size
 
@@ -38,7 +42,13 @@ internal class EventQueue(private val store: KeyValueStore) {
      */
     fun load(completeOldEvent: (QueuedEvent) -> Unit) {
         events.clear()
-        val stored = store.getString(STORE_KEY)
+        val stored: String?
+        try {
+            stored = store.getString(STORE_KEY)
+        } catch (e: Exception) {
+            readFailed = true
+            throw e
+        }
         if (stored.isNullOrEmpty()) {
             return
         }
@@ -116,6 +126,9 @@ internal class EventQueue(private val store: KeyValueStore) {
     }
 
     private fun persist() {
+        if (readFailed) {
+            return
+        }
         val items = ArrayList<Any?>(events.size)
         for (e in events) {
             val item = LinkedHashMap<String, Any?>()

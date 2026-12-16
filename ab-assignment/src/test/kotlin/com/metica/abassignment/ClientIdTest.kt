@@ -24,6 +24,39 @@ internal class ClientIdTest : AssignmentTestBase() {
         ABAssignment.setAssignmentMode(AssignmentMode.CLIENT_MANAGED)
     }
 
+    // ---- log lines ----
+
+    // Unity: ClientIdTests.LogsNeverContainPlayerIdsOrRequestContents
+    @Test
+    fun `logs never contain player ids or request contents`() {
+        setUserId("stable-user-7")
+        newClientManagedProcess()
+        ABAssignment.reportClientAssignment(Group.METICA, null)
+        ABAssignment.reportClientAssignment(Group.METICA, PROVIDER_ID)
+        ABAssignment.reportCustomId("custom-id-9", "login")
+        startSessionCached(configA())
+        ABAssignment.addCustomUserId("device", "linked-id-3")
+        platform = null
+        startSession()
+
+        assertTrue(
+            infos.contains(
+                "[ABAssignment] Client-managed group metica, experiment \"\", provider user id not known yet"
+            )
+        )
+        assertTrue(infos.contains("[ABAssignment] Provider user id reported; sending upliftAssignment with it."))
+        val bucket = ABAssignment.current!!.bucket
+        assertTrue(infos.any { it.startsWith("[ABAssignment] Group ") && it.endsWith("bucket $bucket") })
+        val postPrefix =
+            "[ABAssignment] POST https://api-global-gateway.prod-eu.metica.com/ingest/v1/events, 1 event(s): "
+        assertTrue(infos.any { it.startsWith(postPrefix) })
+        assertTrue(infos.contains("[ABAssignment] Not sent on this platform: 1 event(s): upliftAssignment"))
+        val all = infos + warnings + errors
+        for (id in listOf("stable-user-7", PROVIDER_ID, "custom-id-9", "linked-id-3", "userId=", "customPayload")) {
+            assertFalse("$id must not be in any log line", all.any { it.contains(id) })
+        }
+    }
+
     // ---- reportCustomId: upliftCustomIdMapping ----
 
     // Unity: ClientIdTests.CustomIdSendsOneMappingEventWithDocumentedFieldsAndEnvelope

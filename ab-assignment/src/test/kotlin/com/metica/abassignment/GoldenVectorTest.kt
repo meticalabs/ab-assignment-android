@@ -164,7 +164,7 @@ internal class GoldenVectorTest {
                 val p = pair as List<*>
                 ids[p[0] as String] = p[1] as String
             }
-            assertEquals(c.str("output"), AssignmentEngine.encodeCustomIds(ids))
+            assertEquals(c.str("output"), AssignmentEngine.encodeCustomIds(ids, ArrayList()))
         }
         for (c in file.list("backoff")) {
             val jitter = (c["jitter"] as JsonNumber).raw.toDouble()
