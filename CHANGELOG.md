@@ -20,7 +20,8 @@ Differences that come from the platform:
   Without it, it starts on the first call; calls made before the library has a `Context` are logged and ignored.
 - A session lasts as long as the process. A process started in the background (a push, a job) starts a session too;
   it does not tick until the app comes to the foreground, and the 10 s fetch timer starts when the app first comes to
-  the foreground, so a player who opens the app later does not get an immediate fetch timeout. A cached process
+  the foreground, so a player who opens the app later does not get an immediate fetch timeout. `fetch_latency_ms`
+  counts from the first foreground, or from process start for a result reported before it. A cached process
   reused for the next launch continues the same session. A Unity player starts its session only when the player
   starts.
 - androidx.startup's `InitializationProvider` must stay in the merged manifest (`ProcessLifecycleOwner` needs it); only
