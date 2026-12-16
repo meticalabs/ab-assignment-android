@@ -69,6 +69,10 @@ internal class EventQueue(private val store: KeyValueStore) {
                 continue
             }
             val e = QueuedEvent(eventName, toValues(fields))
+            if (!canBeSent(e.payload)) {
+                AssignmentLog.warning("Dropped a stored event that cannot be sent: " + e.name + ".")
+                continue
+            }
             val eventId = entry[ID_FIELD] as? String
             val eventTimeMs = (entry[TIME_FIELD] as? JsonNumber)?.toLongOrDouble() as? Long
             val userId = entry[USER_FIELD] as? String
@@ -162,6 +166,18 @@ internal class EventQueue(private val store: KeyValueStore) {
         private fun roundTrip(values: Map<String, Any?>): MutableMap<String, Any?> {
             val copy = Json.tryParse(Json.write(values)).value as Map<*, *>
             return toValues(copy)
+        }
+
+        // Only top-level numbers are converted (as in Unity), so a number inside a nested object or array cannot be
+        // written to the request body. The library never stores one; it comes from edited or damaged storage. Dropping
+        // the event keeps it from failing every later session start.
+        private fun canBeSent(payload: Map<String, Any?>): Boolean {
+            return try {
+                IngestJson.write(payload)
+                true
+            } catch (e: IllegalArgumentException) {
+                false
+            }
         }
 
         private fun toValues(parsed: Map<*, *>): MutableMap<String, Any?> {

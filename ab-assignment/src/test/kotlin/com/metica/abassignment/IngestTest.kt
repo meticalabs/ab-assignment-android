@@ -531,6 +531,36 @@ internal class IngestTest : AssignmentTestBase() {
         assertTrue(sent.endsWith(EventValidation.TRUNCATION_SUFFIX))
     }
 
+    // Android only: the library never stores a number inside a nested object or array; one in edited or damaged storage
+    // cannot be written to the request body (Unity sends it as {"Raw":"1"}, iOS as 1). The event is dropped, the others
+    // are sent, and nothing throws out of initialize.
+    @Test
+    fun `a stored event with a nested number is dropped`() {
+        store.values[EventQueue.STORE_KEY] =
+            "[{\"name\":\"upliftAssignment\",\"payload\":{\"experiment_id\":\"e\",\"x\":{\"y\":1}}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000001\",\"time\":1792144800000,\"user\":\"user-0\"}," +
+            "{\"name\":\"upliftConfigFetch\",\"payload\":{\"fetch_status\":\"timeout\",\"x\":[1]}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000002\",\"time\":1792144800000,\"user\":\"user-0\"}," +
+            "{\"name\":\"upliftConfigFetch\",\"payload\":{\"fetch_status\":\"timeout\",\"x\":{\"y\":\"text\"}}," +
+            "\"id\":\"00000000-0000-4000-8000-000000000003\",\"time\":1792144800000,\"user\":\"user-0\"}]"
+        setUserId("user-0")
+        newProcess()
+        assertEquals(
+            listOf(
+                "[ABAssignment] Dropped a stored event that cannot be sent: upliftAssignment.",
+                "[ABAssignment] Dropped a stored event that cannot be sent: upliftConfigFetch.",
+            ),
+            warnings
+        )
+        assertEquals(
+            "a nested object without numbers is still sent",
+            listOf("00000000-0000-4000-8000-000000000003"),
+            transport.allEvents().map { it.str("eventId") }
+        )
+        assertEquals(0, storedQueue().size)
+        assertTrue(errors.isEmpty())
+    }
+
     // Unity: IngestTests.DeviceFieldsStoredBy100AreNotSent
     @Test
     fun `device fields stored by 1_0_0 are not sent`() {

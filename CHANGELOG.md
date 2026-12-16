@@ -39,6 +39,8 @@ Differences that come from the platform:
 - Enum arguments cannot hold values outside the enum, so the Unity checks for such values have no equivalent.
 - A failed SharedPreferences write (`commit()` returns false) is logged as an error; the next write tries again and the
   session keeps the values in memory. Unity's `PlayerPrefs.Save` reports no result.
+- A stored event with a number inside a nested object or array, which the library never writes (only edited or
+  damaged storage has one), is dropped at session start with a warning. Unity sends such a number as `{"Raw":"1"}`.
 
 Fixes ported from ab-assignment-unity PR #9 (head de6f36e, not released yet), with the same log texts:
 
