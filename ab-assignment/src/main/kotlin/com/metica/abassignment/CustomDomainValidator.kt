@@ -64,26 +64,28 @@ internal object CustomDomainValidator {
             withScheme = HTTPS + SCHEME_SEPARATOR + trimmed
         }
 
-        val uri = UnityUri.tryCreate(withScheme)
+        val scheme = MonoUri.scheme(withScheme)
             ?: throw IllegalArgumentException("customDomain is not a valid host: '$raw'")
-
-        val scheme = uri.scheme.lowercase(java.util.Locale.ROOT)
         if (scheme != HTTPS && scheme != HTTP) {
-            throw IllegalArgumentException("customDomain scheme must be https or http, was '${uri.scheme}': '$raw'")
+            throw IllegalArgumentException("customDomain scheme must be https or http, was '$scheme': '$raw'")
         }
-        // Path, credentials and host are read from the text, not from the parsed URI, as in the Unity package.
+        // Path, credentials and host are read from the text, as in the Unity package.
         val split = authority(withScheme)
         val authority = split.first
         val rest = split.second
         if (authority.contains("@")) {
             throw IllegalArgumentException("customDomain must not contain credentials: '$raw'")
         }
-        val hasExplicitPort = hasExplicitPort(authority)
-        var hostText = authority
         val colon = authority.lastIndexOf(':')
+        var portText = ""
+        var hostText = authority
         if (colon >= 0) {
+            portText = authority.substring(colon + 1)
             hostText = authority.substring(0, colon)
         }
+        // A bare trailing colon is an empty port, so "host:" gives "https://host" as in the SDK, not
+        // "https://host:443".
+        val hasExplicitPort = portText.isNotEmpty() && portText.all { it in '0'..'9' }
         val host = hostText.lowercase(java.util.Locale.ROOT).trimEnd('.')
         if (host.isEmpty()) {
             throw IllegalArgumentException("customDomain has no valid host: '$raw'")
@@ -98,13 +100,15 @@ internal object CustomDomainValidator {
             throw IllegalArgumentException("customDomain host must not contain an empty label: '$raw'")
         }
 
-        if (uri.userInfo.isNotEmpty()) {
-            throw IllegalArgumentException("customDomain must not contain credentials: '$raw'")
+        val hash = rest.indexOf('#')
+        var beforeFragment = rest
+        if (hash >= 0) {
+            beforeFragment = rest.substring(0, hash)
         }
-        if (uri.query.isNotEmpty()) {
+        if (beforeFragment.contains("?")) {
             throw IllegalArgumentException("customDomain must not contain a query string: '$raw'")
         }
-        if (uri.fragment.isNotEmpty()) {
+        if (hash >= 0) {
             throw IllegalArgumentException("customDomain must not contain a fragment: '$raw'")
         }
 
@@ -113,17 +117,17 @@ internal object CustomDomainValidator {
             throw IllegalArgumentException("customDomain must not contain a path, was '$rest': '$raw'")
         }
 
-        // The parsed URI reports 443 or 80 when no port was written, so the text decides whether there is one.
-        if (hasExplicitPort && (uri.port < MIN_PORT || uri.port > MAX_PORT)) {
+        if (!hasExplicitPort) {
+            return scheme + SCHEME_SEPARATOR + host
+        }
+        // MonoUri accepts at most 65535 here, so the number fits.
+        val port = portText.toInt()
+        if (port < MIN_PORT || port > MAX_PORT) {
             throw IllegalArgumentException(
-                "customDomain port must be between $MIN_PORT and $MAX_PORT, was ${uri.port}: '$raw'"
+                "customDomain port must be between $MIN_PORT and $MAX_PORT, was $port: '$raw'"
             )
         }
-
-        if (hasExplicitPort) {
-            return scheme + SCHEME_SEPARATOR + host + ":" + uri.port
-        }
-        return scheme + SCHEME_SEPARATOR + host
+        return scheme + SCHEME_SEPARATOR + host + ":" + port
     }
 
     // The text between "://" and the first '/', '?' or '#'; the second value is everything from that character on.
@@ -135,135 +139,221 @@ internal object CustomDomainValidator {
         }
         return Pair(afterScheme.substring(0, authorityEnd), afterScheme.substring(authorityEnd))
     }
-
-    // A ":digits" at the end of the authority. A bare trailing colon is an empty port, so "host:" gives "https://host"
-    // as in the SDK, not "https://host:443".
-    private fun hasExplicitPort(authority: String): Boolean {
-        val colon = authority.lastIndexOf(':')
-        if (colon < 0 || colon == authority.length - 1) {
-            return false
-        }
-        return authority.substring(colon + 1).all { it in '0'..'9' }
-    }
 }
 
 /**
- * The parts of an absolute URI that CustomDomainValidator.cs reads from .NET's Uri.TryCreate, for the inputs it can
- * see (ASCII, no whitespace, containing "://"). It models when Uri.TryCreate fails, as checked against .NET 8 and the
- * Unity package's tests (spec/golden-vectors/custom-domain.json): an invalid scheme; a character in the authority
- * that RFC 3986 does not allow there; an empty host; a host (after the user info, which ends at the first '@') with a
- * character other than letters, digits, '-', '_' and '.', or that starts with a dot or has an empty label; or a port
- * that is not a number from 0 to 65535. Other inputs parse; the explicit checks after it then decide.
+ * When Mono's Uri.TryCreate (which CustomDomainValidator.cs calls) accepts an absolute URI, by text rules, for the
+ * inputs the validator can see (ASCII, no whitespace, containing ":"). Returns the scheme as Uri.Scheme reports it
+ * (lowercase; "file" for a one-letter scheme followed by '/', which Mono reads as a drive letter), or null when
+ * Uri.TryCreate fails. Same model as the iOS library's DotNetURI, checked against the Unity editor in
+ * spec/ios-parity-fixture.json.
  */
-internal class UnityUri private constructor(
-    val scheme: String,
-    val userInfo: String,
-    val port: Int,
-    val query: String,
-    val fragment: String,
-) {
-    companion object {
-        private val SCHEME_PATTERN = Regex("^[A-Za-z][A-Za-z0-9+.\\-]*$")
+internal object MonoUri {
+    // Mono's UncNameHelper limit. Strict domain names (every label at most 63 characters) have no total limit.
+    private const val MAX_UNC_NAME_LENGTH = 256
+    private val SCHEMES_THAT_NEED_A_HOST =
+        setOf("http", "https", "ws", "wss", "ftp", "gopher", "telnet", "nntp", "net.tcp", "net.pipe")
+    private val SCHEMES_WITHOUT_HOST_RULES = setOf("mailto", "news")
 
-        // RFC 3986 authority: unreserved, sub-delims, ':', '@', '[', ']' and '%' (of a percent-encoding).
-        private const val AUTHORITY_CHARACTERS =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&'()*+,;=:@[]%"
-
-        private const val HOST_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_."
-
-        fun tryCreate(text: String): UnityUri? {
-            val schemeEnd = text.indexOf(':')
-            if (schemeEnd <= 0) {
-                return null
-            }
-            val scheme = text.substring(0, schemeEnd)
-            if (!SCHEME_PATTERN.matches(scheme)) {
-                return null
-            }
-            val schemeLower = scheme.lowercase(java.util.Locale.ROOT)
-            if (schemeLower != "http" && schemeLower != "https") {
-                // Not an http(s) URI; the validator rejects the scheme whatever the rest is.
-                return UnityUri(scheme, "", -1, "", "")
-            }
-            if (!text.startsWith("://", schemeEnd)) {
-                return null
-            }
-            val afterScheme = text.substring(schemeEnd + 3)
-            val authorityEnd = afterScheme.indexOfAny(charArrayOf('/', '?', '#'))
-            var authority = afterScheme
-            var rest = ""
-            if (authorityEnd >= 0) {
-                authority = afterScheme.substring(0, authorityEnd)
-                rest = afterScheme.substring(authorityEnd)
-            }
-            if (authority.any { AUTHORITY_CHARACTERS.indexOf(it) < 0 }) {
-                return null
-            }
-            var userInfo = ""
-            val at = authority.indexOf('@')
-            if (at >= 0) {
-                userInfo = authority.substring(0, at)
-                authority = authority.substring(at + 1)
-            }
-            var host = authority
-            var portText = ""
-            if (authority.startsWith("[")) {
-                val close = authority.indexOf(']')
-                if (close < 0) {
-                    return null
-                }
-                host = authority.substring(0, close + 1)
-                val after = authority.substring(close + 1)
-                if (after.isNotEmpty()) {
-                    if (!after.startsWith(":")) {
-                        return null
-                    }
-                    portText = after.substring(1)
-                }
-            } else {
-                val colon = authority.indexOf(':')
-                if (colon >= 0) {
-                    host = authority.substring(0, colon)
-                    portText = authority.substring(colon + 1)
-                }
-            }
-            if (host.isEmpty() || host.startsWith(".") || host.contains("..")) {
-                return null
-            }
-            if (!host.startsWith("[") && host.any { HOST_CHARACTERS.indexOf(it) < 0 }) {
-                return null
-            }
-            var port = defaultPort(schemeLower)
-            if (portText.isNotEmpty()) {
-                if (portText.any { it !in '0'..'9' }) {
-                    return null
-                }
-                val value = portText.toLongOrNull()
-                if (value == null || value > 65535) {
-                    return null
-                }
-                port = value.toInt()
-            }
-            var query = ""
-            var fragment = ""
-            val hash = rest.indexOf('#')
-            var beforeFragment = rest
-            if (hash >= 0) {
-                fragment = rest.substring(hash)
-                beforeFragment = rest.substring(0, hash)
-            }
-            val question = beforeFragment.indexOf('?')
-            if (question >= 0) {
-                query = beforeFragment.substring(question)
-            }
-            return UnityUri(scheme, userInfo, port, query, fragment)
+    fun scheme(text: String): String? {
+        val colon = text.indexOf(':')
+        if (colon <= 0 || !isAlpha(text[0]) || !text.substring(0, colon).all { isSchemeCharacter(it) }) {
+            return null
         }
-
-        private fun defaultPort(scheme: String): Int {
-            if (scheme == "https") {
-                return 443
+        val scheme = text.substring(0, colon).lowercase(java.util.Locale.ROOT)
+        val afterColon = text.substring(colon + 1)
+        if (colon == 1) {
+            if (afterColon.startsWith("/")) {
+                return "file"
             }
-            return 80
+            return null
+        }
+        val needsHost = SCHEMES_THAT_NEED_A_HOST.contains(scheme)
+        if (!afterColon.startsWith("//")) {
+            if (needsHost) {
+                return null
+            }
+            return scheme
+        }
+        val afterSlashes = afterColon.substring(2)
+        val end = afterSlashes.indexOfAny(charArrayOf('/', '?', '#'))
+        var authority = afterSlashes
+        if (end >= 0) {
+            authority = afterSlashes.substring(0, end)
+        }
+        if (authority.isEmpty()) {
+            if (needsHost) {
+                return null
+            }
+            return scheme
+        }
+        if (SCHEMES_WITHOUT_HOST_RULES.contains(scheme) || isValidAuthority(authority)) {
+            return scheme
+        }
+        return null
+    }
+
+    private fun isValidAuthority(authority: String): Boolean {
+        val firstAt = authority.indexOf('@')
+        if (authority.startsWith("[")) {
+            if (firstAt < 0) {
+                return isBracketedHost(authority)
+            }
+            val host = authority.substring(firstAt + 1)
+            return host.isEmpty() || isHostAndPort(host)
+        }
+        if (authority.contains('\\')) {
+            return false
+        }
+        if (firstAt < 0) {
+            return isHostAndPort(authority)
+        }
+        return isHostAndPort(authority.substring(firstAt + 1))
+    }
+
+    private fun isHostAndPort(hostAndPort: String): Boolean {
+        if (hostAndPort.startsWith("[")) {
+            return isBracketedHost(hostAndPort)
+        }
+        if (hostAndPort.contains('@') || hostAndPort.contains('\\')) {
+            return false
+        }
+        val colon = hostAndPort.indexOf(':')
+        if (colon < 0) {
+            return isDnsName(hostAndPort)
+        }
+        return isDnsName(hostAndPort.substring(0, colon)) && isPort(hostAndPort.substring(colon + 1))
+    }
+
+    private fun isBracketedHost(hostAndPort: String): Boolean {
+        val close = hostAndPort.indexOf(']')
+        if (close < 0 || !isIpv6Literal(hostAndPort.substring(1, close))) {
+            return false
+        }
+        val afterLiteral = hostAndPort.substring(close + 1)
+        if (afterLiteral.startsWith(":")) {
+            return isPort(afterLiteral.substring(1))
+        }
+        return !afterLiteral.startsWith("\\")
+    }
+
+    private fun isDnsName(host: String): Boolean =
+        isStrictDomainName(host) || (host.length <= MAX_UNC_NAME_LENGTH && isUncName(host))
+
+    private fun isStrictDomainName(host: String): Boolean {
+        val labels = host.split('.').toMutableList()
+        if (labels.size > 1 && labels.last().isEmpty()) {
+            labels.removeAt(labels.size - 1)
+        }
+        return labels.all { label ->
+            label.isNotEmpty() && label.length <= 63 && (isAlpha(label[0]) || isDigit(label[0])) &&
+                label.all { isAlpha(it) || isDigit(it) || it == '-' || it == '_' }
         }
     }
+
+    // UncNameHelper.IsValid: the first segment may start with '-' or '_' but must not be all digits.
+    private fun isUncName(host: String): Boolean {
+        var index = 0
+        var isValidShortName = false
+        while (index < host.length) {
+            val character = host[index]
+            index++
+            if (character == '.') {
+                break
+            }
+            if (isAlpha(character) || character == '-' || character == '_') {
+                isValidShortName = true
+            } else if (!isDigit(character)) {
+                return false
+            }
+        }
+        if (!isValidShortName) {
+            return false
+        }
+        while (index < host.length) {
+            val character = host[index]
+            if (character == '.') {
+                if (!isValidShortName || host[index - 1] == '.') {
+                    return false
+                }
+                isValidShortName = false
+            } else if (character == '-' || character == '_') {
+                if (!isValidShortName) {
+                    return false
+                }
+            } else if (isAlpha(character) || isDigit(character)) {
+                isValidShortName = true
+            } else {
+                return false
+            }
+            index++
+        }
+        return isValidShortName || host.endsWith(".")
+    }
+
+    private fun isPort(text: String): Boolean {
+        if (!text.all { isDigit(it) }) {
+            return false
+        }
+        val significant = text.trimStart('0')
+        if (significant.length > 5) {
+            return false
+        }
+        return significant.isEmpty() || significant.toInt() <= 65535
+    }
+
+    private fun isIpv6Literal(literal: String): Boolean {
+        val percent = literal.indexOf('%')
+        var address = literal
+        if (percent >= 0) {
+            if (percent == literal.length - 1) {
+                return false
+            }
+            address = literal.substring(0, percent)
+        }
+        val halves = address.split("::")
+        if (halves.size > 2) {
+            return false
+        }
+        var groupCount = 0
+        for ((halfIndex, half) in halves.withIndex()) {
+            if (half.isEmpty()) {
+                continue
+            }
+            val pieces = half.split(':')
+            for ((pieceIndex, piece) in pieces.withIndex()) {
+                val isLastPiece = halfIndex == halves.size - 1 && pieceIndex == pieces.size - 1
+                if (isLastPiece && piece.contains('.')) {
+                    if (!isIpv4DottedQuad(piece)) {
+                        return false
+                    }
+                    groupCount += 2
+                } else {
+                    if (piece.length !in 1..4 || !piece.all { isHexDigit(it) }) {
+                        return false
+                    }
+                    groupCount++
+                }
+            }
+        }
+        if (halves.size == 2) {
+            return groupCount <= 7
+        }
+        return groupCount == 8
+    }
+
+    private fun isIpv4DottedQuad(text: String): Boolean {
+        val octets = text.split('.')
+        return octets.size == 4 && octets.all { octet ->
+            octet.length in 1..3 && octet.all { isDigit(it) } && octet.toInt() <= 255
+        }
+    }
+
+    private fun isSchemeCharacter(c: Char): Boolean = isAlpha(c) || isDigit(c) || c == '+' || c == '-' || c == '.'
+
+    private fun isAlpha(c: Char): Boolean = c in 'a'..'z' || c in 'A'..'Z'
+
+    private fun isDigit(c: Char): Boolean = c in '0'..'9'
+
+    private fun isHexDigit(c: Char): Boolean = isDigit(c) || c in 'a'..'f' || c in 'A'..'F'
 }
