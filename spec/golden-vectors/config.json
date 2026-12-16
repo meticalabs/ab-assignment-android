@@ -1,6 +1,6 @@
 {
-  "source": "ab-assignment-unity 3350159 (Packages/com.abassignment.unity/Runtime), .NET 8, Json.NET 13.0.2",
-  "generated_by": "vectorgen (see spec/GENERATING.md)",
+  "source": "ab-assignment-unity 3cd0b42 (Packages/com.abassignment.unity/Runtime), Mono of Unity 6000.6.3f1, Json.NET 13.0.2",
+  "generated_by": "spec/generate.sh (see spec/GENERATING.md)",
   "description": "AssignmentConfig.TryParse (ABAssignment.IsValidConfig): value -> valid with the parsed fields, or invalid with the exact error string",
   "cases": [
     {
@@ -198,32 +198,32 @@
     {
       "value": "{\"experiment_id\":\"Com.studio.mygame-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"Com.studio.mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"Com.studio.mygame-20261016-50\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"com-studio-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"com-studio-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"com-studio-20261016-50\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-050\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_mygame-20261016-050\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_mygame-20261016-050\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-50.0\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_mygame-20261016-50.0\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_mygame-20261016-50.0\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-12.50\",\"metica_percentage\":12.5,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_mygame-20261016-12.50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_mygame-20261016-12.50\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-100.5\",\"metica_percentage\":100,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_mygame-20261016-100.5\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_mygame-20261016-100.5\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261332-50\",\"metica_percentage\":50,\"enabled\":true}",
@@ -243,27 +243,27 @@
     {
       "value": "{\"experiment_id\":\"studio_mygame_2026_10\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_mygame_2026_10\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_mygame_2026_10\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_game_2026_10\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_game_2026_10\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_game_2026_10\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261016-50\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-20261016-50\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-50\\n\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_mygame-20261016-50\n\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_mygame-20261016-50\n\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"a-20230229-50\",\"metica_percentage\":50,\"enabled\":true}",
@@ -283,7 +283,7 @@
     {
       "value": "{\"experiment_id\":\"a-2026101-50\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"a-2026101-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"a-2026101-50\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016--1\",\"metica_percentage\":-1,\"enabled\":true}",
@@ -293,7 +293,7 @@
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-5e1\",\"metica_percentage\":50,\"enabled\":true}",
       "valid": false,
-      "error": "experiment_id \"studio_mygame-20261016-5e1\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "experiment_id \"studio_mygame-20261016-5e1\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-\\u0035\\u0030\",\"metica_percentage\":50,\"enabled\":true}",
@@ -511,12 +511,12 @@
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"\"}",
       "valid": false,
-      "error": "bucketing_experiment_id \"\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016\"}",
       "valid": false,
-      "error": "bucketing_experiment_id \"studio_mygame-20261016\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261332-50\"}",
@@ -526,27 +526,27 @@
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-050\"}",
       "valid": false,
-      "error": "bucketing_experiment_id \"studio_mygame-20261016-050\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016-050\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"Studio_mygame-20261016-50\"}",
       "valid": false,
-      "error": "bucketing_experiment_id \"Studio_mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"Studio_mygame-20261016-50\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-50\\n\"}",
       "valid": false,
-      "error": "bucketing_experiment_id \"studio_mygame-20261016-50\n\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016-50\n\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\" studio_mygame-20261016-50\"}",
       "valid": false,
-      "error": "bucketing_experiment_id \" studio_mygame-20261016-50\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \" studio_mygame-20261016-50\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261020-90\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-101\"}",
       "valid": false,
-      "error": "bucketing_experiment_id \"studio_mygame-20261016-101\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+      "error": "bucketing_experiment_id \"studio_mygame-20261016-101\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
     },
     {
       "value": "{\"experiment_id\":\"studio_mygame-20261016-50\",\"metica_percentage\":90,\"enabled\":true,\"bucketing_experiment_id\":\"studio_mygame-20261016-90\"}",

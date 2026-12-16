@@ -25,7 +25,7 @@ internal class AssignmentConfig private constructor(
         const val ENABLED_FIELD = "enabled"
         const val BUCKETING_EXPERIMENT_ID_FIELD = "bucketing_experiment_id"
 
-        // <game-applovin-id>-<YYYYMMDD>-<canonical percentage>. \z, not $, so a trailing newline is rejected.
+        // <studio>_<game>-<YYYYMMDD>-<canonical percentage>. \z, not $, so a trailing newline is rejected.
         private val EXPERIMENT_ID_PATTERN = Regex(
             "^[a-z0-9._]{1,64}-([0-9]{8})-(100|[1-9]?[0-9](?:\\.[0-9]?[1-9])?)\\z"
         )
@@ -105,7 +105,7 @@ internal class AssignmentConfig private constructor(
                 ?: return ExperimentIdParseResult(
                     0,
                     field + " \"" + (experimentId ?: "") +
-                        "\" does not match <game-applovin-id>-<YYYYMMDD>-<metica_percentage>"
+                        "\" does not match <studio>_<game>-<YYYYMMDD>-<metica_percentage>"
                 )
             val datestamp = match.groupValues[1]
             if (!UtcTime.isRealDate(datestamp)) {
