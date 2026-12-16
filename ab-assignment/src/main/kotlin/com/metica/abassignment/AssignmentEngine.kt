@@ -575,11 +575,11 @@ internal class AssignmentEngine(
         if (group != null) {
             store.setString(DEBUG_KEY, Labels.forGroup(group))
             AssignmentLog.info(
-                "Debug override set to " + Labels.forGroup(group) + "; it applies from the next session."
+                "Debug override set to " + Labels.forGroup(group) + "; it applies the next time the group is decided."
             )
         } else {
             store.deleteKey(DEBUG_KEY)
-            AssignmentLog.info("Debug override cleared; this applies from the next session.")
+            AssignmentLog.info("Debug override cleared; this applies the next time the group is decided.")
         }
         store.save()
     }
